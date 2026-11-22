@@ -46,5 +46,8 @@
     "Near Miss": "حادث وشيك",
     "Observation": "ملاحظة",
     "Leave blank to keep current": "اتركه فارغًا للإبقاء على الحالي",
-    "Export all reports matching the selected filters": "تصدير كل التقارير المطابقة للفلاتر المحددة"
+    "Export all reports matching the selected filters": "تصدير كل التقارير المطابقة للفلاتر المحددة",
+    "Choose a date range, risk level, or report status.": "اختر فترة زمنية أو مستوى خطورة أو حالة التقرير.",
+    "Number of reports recorded in each of the last 12 months.": "عدد التقارير المسجلة في كل شهر من آخر 12 شهراً.",
+    "Distribution of reports across risk levels.": "توزيع التقارير حسب مستوى الخطورة."
 }

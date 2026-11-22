@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\HseReport;
+use App\Models\HseReportAction;
 use App\Models\HseReportAttachment;
 use App\Models\HseReportStatusHistory;
 use App\Models\User;
@@ -651,6 +652,30 @@ public function analytics(Request $request)
     ];
     $totalReports = (int) $summary->total;
 
+    // Safe.Net breakdowns (reports without a value are left out of each breakdown).
+    $breakdown = fn (string $column) => (clone $query)
+        ->whereNotNull($column)->where($column, '!=', '')
+        ->select($column . ' as key')->selectRaw('COUNT(*) as total')
+        ->groupBy($column)->orderByDesc('total')->limit(10)
+        ->get()->map(fn ($row) => ['key' => $row->key, 'count' => (int) $row->total])->values();
+
+    $breakdowns = [];
+    foreach (['department', 'event_class', 'direct_cause', 'underlying_cause', 'root_cause'] as $column) {
+        $breakdowns[$column] = $breakdown($column);
+    }
+
+    $actionQuery = HseReportAction::query()->whereIn('hse_report_id', (clone $query)->select('id'));
+    $actionsTotal = (clone $actionQuery)->count();
+    $actionsDone = (clone $actionQuery)->where('status', 'done')->count();
+    $actionStats = [
+        'total' => $actionsTotal,
+        'open' => (clone $actionQuery)->open()->count(),
+        'overdue' => (clone $actionQuery)->overdue()->count(),
+        'done' => $actionsDone,
+        'completion_rate' => $actionsTotal ? (int) round($actionsDone / $actionsTotal * 100) : null,
+    ];
+    $hipoCount = (clone $query)->where('hipo', true)->count();
+
     return Inertia::render('Analytics/Index', [
         'months' => $months,
         'monthlyCounts' => $monthlyCounts,
@@ -658,6 +683,9 @@ public function analytics(Request $request)
         'riskCounts' => $riskCounts,
         'statusCounts' => $statusCounts,
         'totalReports' => $totalReports,
+        'breakdowns' => $breakdowns,
+        'actionStats' => $actionStats,
+        'hipoCount' => $hipoCount,
         'filters' => $filters,
         'labels' => [
             'title' => __('HSE Analytics'), 'subtitle' => __('Monthly reports and risk-level analysis'),
@@ -672,7 +700,7 @@ public function analytics(Request $request)
             'risk_analysis' => __('Risk Level Analysis'), 'risk_hint' => __('Distribution of reports across risk levels.'),
             'reports' => __('Reports'), 'low' => __('messages.low'), 'medium' => __('messages.medium'),
             'high' => __('messages.high'), 'critical' => __('messages.critical'),
-        ],
+        ] + array_filter(__('messages'), 'is_string') + ['opt' => __('messages.hse_options')],
     ]);
 }
 
