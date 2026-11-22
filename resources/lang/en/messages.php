@@ -281,4 +281,8 @@ return [
   'nt_action_completed' => ':actor completed a corrective action',
   'nt_status_changed' => ':actor changed your report status to “:status”',
   'nt_due' => 'Due :date',
+  'draft_restored' => 'We restored the report you started on :time.',
+  'keep_draft' => 'Continue',
+  'discard_draft' => 'Start over',
+  'draft_saved' => 'Draft saved on this device',
 ];

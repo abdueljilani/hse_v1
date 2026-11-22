@@ -277,4 +277,8 @@ return array (
   'nt_action_completed' => 'أنجز :actor إجراءً تصحيحياً',
   'nt_status_changed' => 'غيّر :actor حالة بلاغك إلى «:status»',
   'nt_due' => 'الاستحقاق :date',
+  'draft_restored' => 'استرجعنا البلاغ الذي بدأته في :time.',
+  'keep_draft' => 'متابعة',
+  'discard_draft' => 'البدء من جديد',
+  'draft_saved' => 'تم حفظ المسودة على هذا الجهاز',
 );
