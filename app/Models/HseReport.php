@@ -53,6 +53,44 @@ class HseReport extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Delete attachments through Eloquent so their files are removed from disk too.
+        static::deleting(fn (self $report) => $report->attachments()->get()->each->delete());
+        static::deleted(fn (self $report) => \Illuminate\Support\Facades\Storage::disk(HseReportAttachment::DISK)->deleteDirectory('hse-reports/' . $report->id));
+    }
+
+    /** Whether the user may open this report (staff, or an employee linked to it). */
+    public function isVisibleTo(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+        if ($user->isHseOfficer() || $user->isAdmin()) {
+            return true;
+        }
+
+        return in_array((int) $user->id, array_map('intval', array_filter([
+            $this->user_id, $this->reported_by_id, $this->notify_user_id,
+        ])), true);
+    }
+
+    /** Staff may always attach files; the author may while the report is still in progress. */
+    public function acceptsAttachmentsFrom(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        return $user->isHseOfficer() || $user->isAdmin()
+            || ((int) $this->user_id === (int) $user->id && $this->status === 'in_progress');
+    }
+
+    public function attachments()
+    {
+        return $this->hasMany(HseReportAttachment::class)->latest();
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\HseReport;
+use App\Models\HseReportAttachment;
 use App\Models\HseReportStatusHistory;
 use App\Models\User;
 use App\Notifications\HseReportCreatedNotification;
@@ -339,6 +340,20 @@ private function authorizeReportExport(HseReport $report): void
     abort_unless($canExport, 403);
 }
 
+/**
+ * HSE officers and admins may delete any report. Employees may delete only their own
+ * reports, and only while still in progress: once the HSE team processes a report it
+ * becomes part of the permanent safety record.
+ */
+private function canDeleteReport(HseReport $report): bool
+{
+    $user = auth()->user();
+
+    return $user?->isHseOfficer()
+        || $user?->isAdmin()
+        || ($user?->isEmployee() && (int) $report->user_id === (int) $user->id && $report->status === 'in_progress');
+}
+
 private function isEmployeeLinked(HseReport $report, int $userId): bool
 {
     return in_array($userId, array_map('intval', array_filter([
@@ -353,6 +368,16 @@ private function formProps(): array
         'options' => HseReport::OPTIONS,
         'users' => User::query()->where('is_approved', true)->orderBy('name')->get(['id', 'name']),
         'currentUserId' => auth()->id(),
+        'attachmentLimits' => $this->attachmentLimits(),
+    ];
+}
+
+private function attachmentLimits(): array
+{
+    return [
+        'max_files' => HseReportAttachment::MAX_FILES,
+        'max_mb' => HseReportAttachment::MAX_KB / 1024,
+        'accept' => collect(explode(',', HseReportAttachment::MIMES))->map(fn ($ext) => '.' . $ext)->implode(','),
     ];
 }
 
@@ -394,13 +419,15 @@ public function show(HseReport $hseReport)
         abort(403);
     }
 
-    $hseReport->load(['user:id,name', 'reportedBy:id,name', 'notifyUser:id,name']);
+    $hseReport->load(['user:id,name', 'reportedBy:id,name', 'notifyUser:id,name', 'attachments.user:id,name']);
 
     return Inertia::render('Reports/Show', [
         'report' => $hseReport,
+        'canAttach' => $hseReport->acceptsAttachmentsFrom(auth()->user()),
+        'attachmentLimits' => $this->attachmentLimits(),
         'showAuthor' => auth()->user()?->isHseOfficer() || auth()->user()?->isAdmin(),
         'canEdit' => auth()->user()?->isHseOfficer() || auth()->user()?->isAdmin(),
-        'canDelete' => auth()->user()?->isHseOfficer() || auth()->user()?->isAdmin() || (auth()->user()?->isEmployee() && (int) $hseReport->user_id === (int) auth()->id()),
+        'canDelete' => $this->canDeleteReport($hseReport),
         'labels' => $this->reportUiLabels(),
         'success' => session('success'),
     ]);
@@ -418,6 +445,7 @@ public function edit(HseReport $hseReport)
     public function store(Request $request)
     {
         $validated = $request->validate($this->safeNetRules());
+        $request->validate(HseReportAttachment::rules());
 
         // Employees only fill in the event section; analysis fields are completed by the HSE team.
         if (auth()->user()?->isEmployee()) {
@@ -449,6 +477,10 @@ public function edit(HseReport $hseReport)
 
             return $report;
         });
+
+        foreach ($request->file('attachments', []) as $file) {
+            HseReportAttachment::storeFor($report, $file, auth()->id());
+        }
 
         $recipients = User::query()->whereIn('role', ['hse_officer', 'admin'])->get();
         foreach ($recipients as $recipient) {
@@ -657,12 +689,8 @@ public function analytics(Request $request)
 
 private function reportUiLabels(): array
 {
-    $keys = ['reports', 'new_report', 'edit_report', 'report_number', 'title', 'report_type', 'location', 'risk_level', 'status', 'reported_at', 'actions', 'view_details', 'delete_report', 'search_placeholder', 'all_types', 'all_risks', 'all_statuses', 'search', 'hazard', 'incident', 'near_miss', 'observation', 'low', 'medium', 'high', 'critical', 'in_progress', 'processed', 'closed', 'no_reports', 'confirm_delete_report', 'enter_details', 'please_correct', 'select_type', 'select_level', 'description', 'corrective_action', 'save', 'cancel', 'save_changes', 'back'];
-    $labels = [];
-    foreach ($keys as $key) $labels[$key] = __('messages.' . $key);
-    foreach (['company_name', 'safenet_report', 'ref_no', 'tba', 'department', 'event_date', 'event_time', 'type', 'severity', 'event_class', 'hipo', 'yes', 'no', 'direct_cause', 'underlying_cause', 'root_cause', 'comments', 'confirmed_by_investigation', 'immediate_actions', 'notify', 'select_employee', 'reported_by', 'date_reported', 'select_option', 'created_by', 'section_event', 'section_event_hint', 'section_classification', 'section_classification_hint', 'section_description', 'description_hint', 'section_causes', 'section_causes_hint', 'section_actions', 'section_actions_hint', 'employee_form_hint', 'characters', 'hipo_hint', 'title_placeholder', 'location_placeholder'] as $key) {
-        $labels[$key] = __('messages.' . $key);
-    }
+    // Every string in lang/messages.php is available to the report pages (keeps the key list in one place).
+    $labels = array_filter(__('messages'), 'is_string');
     $labels['opt'] = __('messages.hse_options');
     $labels['export_all_hint'] = __('Export all reports matching the selected filters');
     $labels['export_report_hint'] = __('Export this report');
@@ -672,12 +700,7 @@ private function reportUiLabels(): array
 }
     public function destroy(HseReport $hseReport)
     {
-        $user = auth()->user();
-        $canDelete = $user?->isHseOfficer()
-            || $user?->isAdmin()
-            || ($user?->isEmployee() && (int) $hseReport->user_id === (int) $user->id);
-
-        if (! $canDelete) {
+        if (! $this->canDeleteReport($hseReport)) {
             abort(403);
         }
 

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HseReportAttachmentController;
 use App\Http\Controllers\HseReportController;
 use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\LanguageController;
@@ -54,6 +55,14 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/hse-reports/{hseReport}', [HseReportController::class, 'show'])
         ->name('hse-reports.show');
+
+    // مرفقات البلاغ
+    Route::post('/hse-reports/{hseReport}/attachments', [HseReportAttachmentController::class, 'store'])
+        ->name('hse-reports.attachments.store');
+    Route::get('/hse-reports/{hseReport}/attachments/{attachment}', [HseReportAttachmentController::class, 'show'])
+        ->name('hse-reports.attachments.show');
+    Route::delete('/hse-reports/{hseReport}/attachments/{attachment}', [HseReportAttachmentController::class, 'destroy'])
+        ->name('hse-reports.attachments.destroy');
 
     Route::get('/analytics', [HseReportController::class, 'analytics'])
         ->name('analytics.index');

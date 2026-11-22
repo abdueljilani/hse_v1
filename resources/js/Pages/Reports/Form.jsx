@@ -1,11 +1,19 @@
 import React from 'react';
 import SafeNetSheet from '../../Components/SafeNetSheet';
+import { AttachmentPicker } from '../../Components/Attachments';
 
-export default function ReportForm({ labels: l, form, submitLabel, submit, editing, employeeMode, options, users, refNo, children }) {
+const CameraIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" />
+    </svg>
+);
+
+export default function ReportForm({ labels: l, form, submitLabel, submit, editing, employeeMode, options, users, refNo, attachmentLimits, children }) {
     const status = form.data.status || 'in_progress';
     const statusOptions = editing
         ? (status === 'in_progress' ? ['in_progress', 'processed'] : status === 'processed' ? ['processed', 'closed'] : ['closed'])
         : null;
+    const attachmentError = form.errors.attachments || Object.entries(form.errors).find(([k]) => k.startsWith('attachments.'))?.[1];
 
     return (
         <div className="react-page sn-page">
@@ -22,6 +30,18 @@ export default function ReportForm({ labels: l, form, submitLabel, submit, editi
                     statusOptions={statusOptions}
                     employeeMode={employeeMode}
                 />
+                {!editing && (
+                    <section className="sn-section att-section">
+                        <header className="sn-section-head">
+                            <span className="sn-section-icon"><CameraIcon /></span>
+                            <div><h2>{l.attachments}</h2><p>{l.attachments_hint}</p></div>
+                        </header>
+                        <div className="sn-section-body">
+                            <AttachmentPicker files={form.data.attachments || []} onChange={(files) => form.setData('attachments', files)} labels={l} limits={attachmentLimits} error={attachmentError} />
+                            {form.progress && <progress className="att-progress" value={form.progress.percentage} max="100" />}
+                        </div>
+                    </section>
+                )}
                 {Object.keys(form.errors).length > 0 && <div role="alert" className="react-error-summary">{l.please_correct}</div>}
                 <div className="react-actions sn-actions">
                     <button className="react-primary" disabled={form.processing}>{form.processing ? '…' : submitLabel}</button>

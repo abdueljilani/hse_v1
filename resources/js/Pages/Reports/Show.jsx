@@ -3,8 +3,9 @@ import { Head, Link, router } from '@inertiajs/react';
 import TrashIcon from '../../Components/TrashIcon';
 import PencilIcon from '../../Components/PencilIcon';
 import SafeNetSheet from '../../Components/SafeNetSheet';
+import { AttachmentGallery } from '../../Components/Attachments';
 
-export default function Show({ report: r, canEdit, canDelete, showAuthor, labels: l, success }) {
+export default function Show({ report: r, canEdit, canDelete, canAttach, attachmentLimits, showAuthor, labels: l, success }) {
     return (
         <>
             <Head title={`${r.report_number} | HSE`} />
@@ -28,6 +29,7 @@ export default function Show({ report: r, canEdit, canDelete, showAuthor, labels
                     status={r.status}
                     names={{ reported_by_id: r.reported_by?.name, notify_user_id: r.notify_user?.name }}
                 />
+                <div className="sn-after"><AttachmentGallery report={r} labels={l} limits={attachmentLimits} canAttach={canAttach} /></div>
                 <section className="react-export">
                     <div><strong>{l.report_number}: {r.report_number}</strong><small>{l.export_report_hint}</small></div>
                     <div className="react-actions">
