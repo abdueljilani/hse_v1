@@ -482,3 +482,26 @@ select.sn-input { cursor:pointer; }
   .sn-actions { position:sticky; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); z-index:20; }
 }
 @media(max-width:700px) { .react-cards-mobile td > .react-badge,.react-cards-mobile td > .rc-risk { align-self:flex-start; } }
+
+/* ===== Notifications ===== */
+.nt-page { max-width:860px; }
+.nt-list { display:flex; flex-direction:column; gap:10px; margin:0 0 16px; padding:0; list-style:none; }
+.nt-item { position:relative; display:flex; align-items:flex-start; gap:14px; padding:14px 16px; border:1px solid #ebe5d8; border-radius:14px; background:#fff; color:#171717; text-decoration:none; box-shadow:0 4px 14px #17140d08; transition:transform .18s,box-shadow .18s,border-color .18s; }
+.nt-item:hover { transform:translateY(-1px); border-color:#e1d2a8; box-shadow:0 8px 20px #17140d12; }
+.nt-item.is-unread { border-color:#f0dca6; background:linear-gradient(135deg,#fffdf6,#fff8e4); }
+.nt-icon { display:grid; place-items:center; flex-shrink:0; width:40px; height:40px; border-radius:12px; background:#fff5dc; color:#8a6500; font-size:18px; }
+.nt-action-assigned .nt-icon { background:#171717; color:#ffb000; }
+.nt-action-overdue .nt-icon { background:#fdecec; color:#c62828; }
+.nt-action-completed .nt-icon { background:#e6f2df; color:#2f5f20; }
+.nt-status_changed .nt-icon { background:#e9f2fb; color:#1f6fb2; }
+.nt-body { display:flex; flex:1; flex-direction:column; gap:3px; min-width:0; }
+.nt-body strong { font-size:14px; line-height:1.5; }
+.nt-sub { color:#5d5646; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nt-sub b { color:#8a6500; }
+.nt-desc { color:#7a7365; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nt-due { align-self:flex-start; margin-top:3px; padding:2px 9px; border-radius:999px; background:#f6f3ec; color:#5d5646; font-size:11.5px; font-weight:700; }
+.nt-action-overdue .nt-due { background:#fdecec; color:#c62828; }
+.nt-item time { flex-shrink:0; color:#9a9283; font-size:12px; white-space:nowrap; }
+.nt-dot { position:absolute; top:14px; inset-inline-end:10px; width:9px; height:9px; border-radius:50%; background:#ffb000; box-shadow:0 0 0 3px #fff3d1; }
+.nt-item.is-unread time { margin-inline-end:12px; }
+@media(max-width:600px) { .nt-item { flex-wrap:wrap; } .nt-item time { order:3; width:100%; padding-inline-start:54px; } }

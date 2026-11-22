@@ -7,6 +7,7 @@ use App\Http\Controllers\HseReportAttachmentController;
 use App\Http\Controllers\HseReportController;
 use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StatusHistoryController;
 use App\Http\Controllers\UserController;
@@ -24,6 +25,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/notifications/unread-reports', [HseReportController::class, 'unreadReportNotificationCount'])
         ->name('notifications.unread-reports');
+
+    // مركز الإشعارات
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('/notifications/{id}/open', [NotificationController::class, 'open'])->name('notifications.open');
 
     Route::get('/hse-reports/create', [HseReportController::class, 'create'])
         ->name('hse-reports.create');

@@ -6,6 +6,7 @@ const navItems = [
     { href: '/hse-reports', key: 'reports', icon: '▤', reportNotifications: true },
     { href: '/hse-reports/create', key: 'new_report', icon: '+' },
     { href: '/actions', key: 'my_actions', icon: '✓', actionCount: true },
+    { href: '/notifications', key: 'notifications', icon: '◔', notificationCount: true },
     { href: '/analytics', key: 'analytics', icon: '▥', analytics: true },
     { href: '/admin/users', key: 'manage_users', icon: '♙', admin: true },
     { href: '/admin/join-requests', key: 'join_requests', icon: '♧', admin: true, joinCount: true },
@@ -74,6 +75,7 @@ export default function AppShell({ children }) {
                     <span className="hse-nav-icon" aria-hidden="true">{item.icon}</span>
                     <span>{labels[item.key] || item.key}</span>
                     {item.joinCount && Number(props.pendingJoinRequestCount) > 0 && <span className="hse-nav-badge">{Number(props.pendingJoinRequestCount) > 99 ? '99+' : props.pendingJoinRequestCount}</span>}
+                    {item.notificationCount && Number(props.unreadNotificationCount) > 0 && <span className="hse-nav-badge">{Number(props.unreadNotificationCount) > 99 ? '99+' : props.unreadNotificationCount}</span>}
                     {item.actionCount && Number(props.openActionCount) > 0 && <span className={`hse-nav-badge${Number(props.overdueActionCount) > 0 ? ' is-danger' : ''}`}>{Number(props.openActionCount) > 99 ? '99+' : props.openActionCount}</span>}
                     {item.reportNotifications && unreadReports > 0 && <span className="hse-nav-badge">{unreadReports > 99 ? '99+' : unreadReports}</span>}
                 </Link>)}

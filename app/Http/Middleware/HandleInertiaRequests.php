@@ -35,6 +35,7 @@ class HandleInertiaRequests extends Middleware
                     ->mapWithKeys(fn (string $key) => [$key => __('messages.' . $key)])
                     ->all(),
             ],
+            'unreadNotificationCount' => $user ? $user->unreadNotifications()->count() : 0,
             'openActionCount' => $user ? HseReportAction::query()->open()->where('assigned_to', $user->id)->count() : 0,
             'overdueActionCount' => $user ? HseReportAction::query()->overdue()->where('assigned_to', $user->id)->count() : 0,
             'pendingJoinRequestCount' => $isAdmin ? User::where('is_approved', false)->count() : 0,

@@ -579,6 +579,9 @@ public function edit(HseReport $hseReport)
 
     if ($statusChanged && $hseReport->user_id) {
         $owner = $hseReport->user;
+        if ($owner && (int) $owner->id !== (int) auth()->id()) {
+            $owner->notify(new \App\Notifications\HseReportStatusChangedNotification($hseReport, $oldStatus, auth()->user()->name));
+        }
         if ($owner && $owner->isEmployee()) {
             try {
                 \Illuminate\Support\Facades\Mail::raw(
