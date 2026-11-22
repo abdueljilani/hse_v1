@@ -72,7 +72,21 @@ class HseReport extends Model
 
         return in_array((int) $user->id, array_map('intval', array_filter([
             $this->user_id, $this->reported_by_id, $this->notify_user_id,
-        ])), true);
+        ])), true) || $this->actions()->where('assigned_to', $user->id)->exists();
+    }
+
+    /** Limit a query to the reports an employee is linked to (author, reporter, notified, or action assignee). */
+    public function scopeVisibleToEmployee($query, int $userId)
+    {
+        return $query->where(fn ($q) => $q->where('user_id', $userId)
+            ->orWhere('reported_by_id', $userId)
+            ->orWhere('notify_user_id', $userId)
+            ->orWhereHas('actions', fn ($a) => $a->where('assigned_to', $userId)));
+    }
+
+    public function actions()
+    {
+        return $this->hasMany(HseReportAction::class)->oldest('id');
     }
 
     /** Staff may always attach files; the author may while the report is still in progress. */

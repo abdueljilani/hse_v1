@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HseReportActionController;
 use App\Http\Controllers\HseReportAttachmentController;
 use App\Http\Controllers\HseReportController;
 use App\Http\Controllers\JoinRequestController;
@@ -63,6 +64,18 @@ Route::middleware('auth')->group(function () {
         ->name('hse-reports.attachments.show');
     Route::delete('/hse-reports/{hseReport}/attachments/{attachment}', [HseReportAttachmentController::class, 'destroy'])
         ->name('hse-reports.attachments.destroy');
+
+    // الإجراءات التصحيحية (مهام)
+    Route::get('/actions', [HseReportActionController::class, 'index'])
+        ->name('actions.index');
+    Route::post('/hse-reports/{hseReport}/actions', [HseReportActionController::class, 'store'])
+        ->name('hse-reports.actions.store');
+    Route::put('/hse-reports/{hseReport}/actions/{action}', [HseReportActionController::class, 'update'])
+        ->name('hse-reports.actions.update');
+    Route::post('/hse-reports/{hseReport}/actions/{action}/toggle', [HseReportActionController::class, 'toggle'])
+        ->name('hse-reports.actions.toggle');
+    Route::delete('/hse-reports/{hseReport}/actions/{action}', [HseReportActionController::class, 'destroy'])
+        ->name('hse-reports.actions.destroy');
 
     Route::get('/analytics', [HseReportController::class, 'analytics'])
         ->name('analytics.index');

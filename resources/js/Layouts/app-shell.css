@@ -32,3 +32,4 @@ body { margin:0; }
  .hse-mobile-header strong { font-size:13px; }.hse-mobile-close { display:block; border:0; background:transparent; color:#fff; font-size:24px; cursor:pointer; }
  .hse-content { padding-top:20px; }
 }
+.hse-nav-badge.is-danger { background:#d14343; color:#fff; }

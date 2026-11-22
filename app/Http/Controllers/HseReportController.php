@@ -306,10 +306,7 @@ private function reportListQuery(Request $request)
     $query = HseReport::query();
 
     if (auth()->user()?->isEmployee()) {
-        $userId = auth()->id();
-        $query->where(fn ($q) => $q->where('user_id', $userId)
-            ->orWhere('reported_by_id', $userId)
-            ->orWhere('notify_user_id', $userId));
+        $query->visibleToEmployee(auth()->id());
     }
 
     if (! empty($filters['search'])) {
@@ -332,12 +329,7 @@ private function reportListQuery(Request $request)
 
 private function authorizeReportExport(HseReport $report): void
 {
-    $user = auth()->user();
-    $canExport = $user?->isHseOfficer()
-        || $user?->isAdmin()
-        || ($user?->isEmployee() && $this->isEmployeeLinked($report, $user->id));
-
-    abort_unless($canExport, 403);
+    abort_unless($report->isVisibleTo(auth()->user()), 403);
 }
 
 /**
@@ -352,13 +344,6 @@ private function canDeleteReport(HseReport $report): bool
     return $user?->isHseOfficer()
         || $user?->isAdmin()
         || ($user?->isEmployee() && (int) $report->user_id === (int) $user->id && $report->status === 'in_progress');
-}
-
-private function isEmployeeLinked(HseReport $report, int $userId): bool
-{
-    return in_array($userId, array_map('intval', array_filter([
-        $report->user_id, $report->reported_by_id, $report->notify_user_id,
-    ])), true);
 }
 
 private function formProps(): array
@@ -415,15 +400,19 @@ private function safeNetRules(): array
     }
 public function show(HseReport $hseReport)
 {
-    if (auth()->user()?->isEmployee() && ! $this->isEmployeeLinked($hseReport, auth()->id())) {
-        abort(403);
-    }
+    abort_unless($hseReport->isVisibleTo(auth()->user()), 403);
 
-    $hseReport->load(['user:id,name', 'reportedBy:id,name', 'notifyUser:id,name', 'attachments.user:id,name']);
+    $isStaff = auth()->user()->isHseOfficer() || auth()->user()->isAdmin();
+    $hseReport->load([
+        'user:id,name', 'reportedBy:id,name', 'notifyUser:id,name', 'attachments.user:id,name',
+        'actions.assignee:id,name', 'actions.completer:id,name',
+    ]);
 
     return Inertia::render('Reports/Show', [
         'report' => $hseReport,
         'canAttach' => $hseReport->acceptsAttachmentsFrom(auth()->user()),
+        'canManageActions' => $isStaff,
+        'users' => $isStaff ? User::query()->where('is_approved', true)->orderBy('name')->get(['id', 'name']) : [],
         'attachmentLimits' => $this->attachmentLimits(),
         'showAuthor' => auth()->user()?->isHseOfficer() || auth()->user()?->isAdmin(),
         'canEdit' => auth()->user()?->isHseOfficer() || auth()->user()?->isAdmin(),
