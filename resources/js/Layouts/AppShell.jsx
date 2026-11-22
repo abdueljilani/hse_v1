@@ -94,6 +94,11 @@ export default function AppShell({ children }) {
             </header>
             <div className="hse-content">{children}</div>
         </main>
+        {!path.startsWith('/hse-reports/create') && !path.endsWith('/edit') && (
+            <Link href="/hse-reports/create" className="hse-fab" aria-label={labels.new_report} title={labels.new_report}>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
+            </Link>
+        )}
         {loggingOut && <div className="hse-logout-loading" role="status" aria-live="polite"><span className="hse-loading-spinner" /></div>}
     </div>;
 }

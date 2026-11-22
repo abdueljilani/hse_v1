@@ -449,3 +449,36 @@ select.sn-input { cursor:pointer; }
 .aud-empty { color:#b2aa99; font-style:normal; }
 .aud-note { margin-top:6px; color:#5d5646; font-size:12.5px; }
 .aud-more { margin-top:12px; }
+
+/* ===== Mobile: report list as cards ===== */
+.rc-title a { color:inherit; font-weight:700; text-decoration:none; }
+.rc-title a:hover { color:#8a6500; text-decoration:underline; }
+.rc-risk { display:inline-flex; align-items:center; gap:6px; font-weight:700; }
+.rc-risk::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+.rc-risk-low { color:#2e7d32; } .rc-risk-medium { color:#b58100; } .rc-risk-high { color:#d9620b; } .rc-risk-critical { color:#c62828; }
+@media(max-width:700px) {
+  .react-cards-mobile { padding:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; overflow:visible !important; }
+  .react-cards-mobile table,.react-cards-mobile tbody { display:block; width:100%; min-width:0 !important; }
+  .react-cards-mobile thead { display:none; }
+  .react-cards-mobile tr { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; margin-bottom:12px; padding:14px 16px; border:1px solid #e9e5dc; border-inline-start:4px solid #ffb000; border-radius:14px; background:#fff; box-shadow:0 6px 18px #17140d0a; }
+  .react-cards-mobile td { display:flex; flex-direction:column; gap:2px; padding:0 !important; border:0 !important; font-size:13px; text-align:start !important; white-space:normal !important; }
+  .react-cards-mobile td[data-label]::before { content:attr(data-label); color:#8a8170; font-size:11px; font-weight:700; }
+  .react-cards-mobile td.rc-number { order:-2; grid-column:1/-1; color:#8a6500; font-weight:800; }
+  .react-cards-mobile td.rc-number::before { display:none; }
+  .react-cards-mobile td.rc-title { order:-1; grid-column:1/-1; font-size:15px; }
+  .react-cards-mobile td.rc-title::before { display:none; }
+  .react-cards-mobile td.rc-actions { grid-column:1/-1; padding-top:10px !important; border-top:1px solid #f1ece2 !important; }
+  .react-cards-mobile td.rc-actions .react-row-actions { justify-content:space-between; }
+  .react-cards-mobile td.react-empty { grid-column:1/-1; }
+  .react-cards-mobile tr:has(td.react-empty) { display:block; border-inline-start-color:#e9e5dc; }
+}
+
+/* ===== Mobile: floating "new report" button ===== */
+.hse-fab { display:none; }
+@media(max-width:900px) {
+  .hse-fab { position:fixed; z-index:40; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); inset-inline-end:20px; display:grid; place-items:center; width:58px; height:58px; border-radius:18px; background:linear-gradient(135deg,#ffbd26,#f2a900); color:#171717; box-shadow:0 10px 24px #e6a60066,0 2px 6px #0000002e; transition:transform .18s ease,box-shadow .18s ease; }
+  .hse-fab:active { transform:scale(.94); }
+  .hse-content { padding-bottom:96px; }
+  .sn-actions { position:sticky; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); z-index:20; }
+}
+@media(max-width:700px) { .react-cards-mobile td > .react-badge,.react-cards-mobile td > .rc-risk { align-self:flex-start; } }
