@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\HseReportCreatedNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -106,13 +107,14 @@ public function index(Request $request)
             ->update(['read_at' => now()]);
     }
 
-    $reports = $this->reportListQuery($request)->latest()->paginate(25)->withQueryString();
+    $reports = $this->reportListQuery($request)->with('user:id,name')->latest()->paginate(25)->withQueryString();
 
     return Inertia::render('Reports/Index', [
         'reports' => $reports,
         'filters' => $request->only(['search', 'report_type', 'risk_level', 'status']),
         'canDelete' => $user?->isHseOfficer() || $user?->isAdmin(),
         'userId' => $user?->id,
+        'showAuthor' => $user?->isHseOfficer() || $user?->isAdmin(),
         'labels' => $this->reportUiLabels(),
         'success' => session('success'),
     ]);
@@ -149,6 +151,8 @@ public function exportReportPdf(HseReport $hseReport)
 {
     $this->authorizeReportExport($hseReport);
 
+    $hseReport->load(['user:id,name', 'reportedBy:id,name', 'notifyUser:id,name']);
+
     return Inertia::render('Reports/Print', $this->printProps([], $hseReport));
 }
 
@@ -163,9 +167,19 @@ private function excelResponse($reports, string $filename, bool $includeDetails 
             __('messages.location'), __('messages.risk_level'), __('messages.status'),
             __('messages.reported_at'),
         ];
+        $optionFields = ['department', 'event_class', 'direct_cause', 'underlying_cause', 'root_cause'];
+        $options = __('messages.hse_options');
         if ($includeDetails) {
-            $headers[] = __('messages.description');
-            $headers[] = __('messages.corrective_action');
+            array_push($headers,
+                __('messages.description'), __('messages.immediate_actions'),
+                __('messages.department'), __('messages.event_date'), __('messages.event_time'),
+                __('messages.event_class'), __('messages.hipo'),
+                __('messages.direct_cause'), __('messages.direct_cause') . ' - ' . __('messages.comments'),
+                __('messages.underlying_cause'), __('messages.underlying_cause') . ' - ' . __('messages.comments'),
+                __('messages.root_cause'), __('messages.root_cause') . ' - ' . __('messages.comments'),
+                __('messages.confirmed_by_investigation'), __('messages.notify'),
+                __('messages.reported_by'), __('messages.created_by'),
+            );
         }
         fputcsv($output, $headers);
 
@@ -184,6 +198,17 @@ private function excelResponse($reports, string $filename, bool $includeDetails 
             if ($includeDetails) {
                 $values[] = $report->description;
                 $values[] = $report->corrective_action ?? '';
+                $opt = fn (string $field) => $report->{$field} ? ($options[$field][$report->{$field}] ?? $report->{$field}) : '';
+                $yesNo = fn (bool $v) => $v ? __('messages.yes') : __('messages.no');
+                array_push($values,
+                    $opt('department'), $report->event_date?->format('Y-m-d') ?? '', $report->event_time ? substr($report->event_time, 0, 5) : '',
+                    $opt('event_class'), $yesNo((bool) $report->hipo),
+                    $opt('direct_cause'), $report->direct_cause_comment ?? '',
+                    $opt('underlying_cause'), $report->underlying_cause_comment ?? '',
+                    $opt('root_cause'), $report->root_cause_comment ?? '',
+                    $yesNo((bool) $report->confirmed_by_investigation), $report->notifyUser?->name ?? '',
+                    $report->reportedBy?->name ?? '', $report->user?->name ?? '',
+                );
             }
 
             fputcsv($output, array_map(fn ($value) => preg_match('/^[=+@\\-\\t\\r]/u', (string) $value) ? "'" . $value : $value, $values));
@@ -280,7 +305,10 @@ private function reportListQuery(Request $request)
     $query = HseReport::query();
 
     if (auth()->user()?->isEmployee()) {
-        $query->where('user_id', auth()->id());
+        $userId = auth()->id();
+        $query->where(fn ($q) => $q->where('user_id', $userId)
+            ->orWhere('reported_by_id', $userId)
+            ->orWhere('notify_user_id', $userId));
     }
 
     if (! empty($filters['search'])) {
@@ -306,22 +334,71 @@ private function authorizeReportExport(HseReport $report): void
     $user = auth()->user();
     $canExport = $user?->isHseOfficer()
         || $user?->isAdmin()
-        || ($user?->isEmployee() && (int) $report->user_id === (int) $user->id);
+        || ($user?->isEmployee() && $this->isEmployeeLinked($report, $user->id));
 
     abort_unless($canExport, 403);
 }
+
+private function isEmployeeLinked(HseReport $report, int $userId): bool
+{
+    return in_array($userId, array_map('intval', array_filter([
+        $report->user_id, $report->reported_by_id, $report->notify_user_id,
+    ])), true);
+}
+
+private function formProps(): array
+{
+    return [
+        'labels' => $this->reportUiLabels(),
+        'options' => HseReport::OPTIONS,
+        'users' => User::query()->where('is_approved', true)->orderBy('name')->get(['id', 'name']),
+        'currentUserId' => auth()->id(),
+    ];
+}
+
+private function safeNetRules(): array
+{
+    return [
+        'title' => 'required|string|max:255',
+        'report_type' => 'required|in:hazard,incident,near_miss,observation',
+        'location' => 'required|string|max:255',
+        'department' => ['nullable', Rule::in(HseReport::OPTIONS['department'])],
+        'event_date' => 'required|date',
+        'event_time' => 'nullable|date_format:H:i',
+        'risk_level' => 'required|in:low,medium,high,critical',
+        'event_class' => ['nullable', Rule::in(HseReport::OPTIONS['event_class'])],
+        'hipo' => 'boolean',
+        'description' => 'required|string',
+        'direct_cause' => ['nullable', Rule::in(HseReport::OPTIONS['direct_cause'])],
+        'direct_cause_comment' => 'nullable|string',
+        'underlying_cause' => ['nullable', Rule::in(HseReport::OPTIONS['underlying_cause'])],
+        'underlying_cause_comment' => 'nullable|string',
+        'root_cause' => ['nullable', Rule::in(HseReport::OPTIONS['root_cause'])],
+        'root_cause_comment' => 'nullable|string',
+        'confirmed_by_investigation' => 'boolean',
+        'corrective_action' => 'nullable|string',
+        'notify_user_id' => 'nullable|exists:users,id',
+        'reported_by_id' => 'nullable|exists:users,id',
+        'reported_at' => 'nullable|date',
+    ];
+}
     public function create()
     {
-        return Inertia::render('Reports/Create', ['labels' => $this->reportUiLabels()]);
+        return Inertia::render('Reports/Create', $this->formProps() + [
+            'employeeMode' => (bool) auth()->user()?->isEmployee(),
+        ]);
     }
 public function show(HseReport $hseReport)
 {
-    if (auth()->user()?->isEmployee() && (int) $hseReport->user_id !== (int) auth()->id()) {
+    if (auth()->user()?->isEmployee() && ! $this->isEmployeeLinked($hseReport, auth()->id())) {
         abort(403);
     }
 
+    $hseReport->load(['user:id,name', 'reportedBy:id,name', 'notifyUser:id,name']);
+
     return Inertia::render('Reports/Show', [
         'report' => $hseReport,
+        'showAuthor' => auth()->user()?->isHseOfficer() || auth()->user()?->isAdmin(),
         'canEdit' => auth()->user()?->isHseOfficer() || auth()->user()?->isAdmin(),
         'canDelete' => auth()->user()?->isHseOfficer() || auth()->user()?->isAdmin() || (auth()->user()?->isEmployee() && (int) $hseReport->user_id === (int) auth()->id()),
         'labels' => $this->reportUiLabels(),
@@ -334,23 +411,27 @@ public function edit(HseReport $hseReport)
         abort(403);
     }
 
-    return Inertia::render('Reports/Edit', ['report' => $hseReport, 'labels' => $this->reportUiLabels()]);
+    $hseReport->load('user:id,name');
+
+    return Inertia::render('Reports/Edit', ['report' => $hseReport] + $this->formProps());
 }
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'report_type' => 'required|in:hazard,incident,near_miss,observation',
-            'location' => 'required|string|max:255',
-            'description' => 'required|string',
-            'risk_level' => 'required|in:low,medium,high,critical',
-            'corrective_action' => 'nullable|string',
-            'reported_at' => 'nullable|date',
-        ]);
+        $validated = $request->validate($this->safeNetRules());
+
+        // Employees only fill in the event section; analysis fields are completed by the HSE team.
+        if (auth()->user()?->isEmployee()) {
+            $validated = array_intersect_key($validated, array_flip([
+                'title', 'report_type', 'location', 'department', 'event_date', 'event_time',
+                'risk_level', 'event_class', 'hipo', 'description',
+            ]));
+        }
 
         $validated['status'] = 'in_progress';
 
         $validated['user_id'] = auth()->id();
+        $validated['reported_by_id'] ??= auth()->id();
+        $validated['reported_at'] ??= now();
 
         $report = DB::transaction(function () use ($validated) {
             $report = HseReport::create([
@@ -374,6 +455,23 @@ public function edit(HseReport $hseReport)
             $recipient->notify(new HseReportCreatedNotification($report));
         }
 
+        $notifyUser = $report->notifyUser;
+        if ($notifyUser && ! $recipients->contains('id', $notifyUser->id)) {
+            $notifyUser->notify(new HseReportCreatedNotification($report));
+        }
+        if ($notifyUser) {
+            try {
+                \Illuminate\Support\Facades\Mail::raw(
+                    __('messages.safenet_report') . ': ' . $report->report_number . ' - ' . $report->title
+                        . "\n" . __('messages.created_by') . ': ' . auth()->user()->name
+                        . "\n" . route('hse-reports.show', $report),
+                    fn ($message) => $message->to($notifyUser->email)->subject(__('messages.safenet_report') . ' ' . $report->report_number)
+                );
+            } catch (\Throwable $e) {
+                // ignore mail errors
+            }
+        }
+
         return redirect()
             ->route('hse-reports.index')
             ->with('success', __('messages.success'));
@@ -390,15 +488,8 @@ public function edit(HseReport $hseReport)
 
     $validated = $request->validate([
         'report_number' => 'required|string|max:255|unique:hse_reports,report_number,' . $hseReport->id,
-        'title' => 'required|string|max:255',
-        'report_type' => 'required|in:hazard,incident,near_miss,observation',
-        'location' => 'required|string|max:255',
-        'description' => 'required|string',
-        'risk_level' => 'required|in:low,medium,high,critical',
-        'corrective_action' => 'nullable|string',
         'status' => 'required|in:in_progress,processed,closed',
-        'reported_at' => 'nullable|date',
-    ]);
+    ] + $this->safeNetRules());
 
     $allowedTransitions = [
         'open' => ['open', 'in_progress'],
@@ -569,6 +660,10 @@ private function reportUiLabels(): array
     $keys = ['reports', 'new_report', 'edit_report', 'report_number', 'title', 'report_type', 'location', 'risk_level', 'status', 'reported_at', 'actions', 'view_details', 'delete_report', 'search_placeholder', 'all_types', 'all_risks', 'all_statuses', 'search', 'hazard', 'incident', 'near_miss', 'observation', 'low', 'medium', 'high', 'critical', 'in_progress', 'processed', 'closed', 'no_reports', 'confirm_delete_report', 'enter_details', 'please_correct', 'select_type', 'select_level', 'description', 'corrective_action', 'save', 'cancel', 'save_changes', 'back'];
     $labels = [];
     foreach ($keys as $key) $labels[$key] = __('messages.' . $key);
+    foreach (['company_name', 'safenet_report', 'ref_no', 'tba', 'department', 'event_date', 'event_time', 'type', 'severity', 'event_class', 'hipo', 'yes', 'no', 'direct_cause', 'underlying_cause', 'root_cause', 'comments', 'confirmed_by_investigation', 'immediate_actions', 'notify', 'select_employee', 'reported_by', 'date_reported', 'select_option', 'created_by', 'section_event', 'section_event_hint', 'section_classification', 'section_classification_hint', 'section_description', 'description_hint', 'section_causes', 'section_causes_hint', 'section_actions', 'section_actions_hint', 'employee_form_hint', 'characters', 'hipo_hint', 'title_placeholder', 'location_placeholder'] as $key) {
+        $labels[$key] = __('messages.' . $key);
+    }
+    $labels['opt'] = __('messages.hse_options');
     $labels['export_all_hint'] = __('Export all reports matching the selected filters');
     $labels['export_report_hint'] = __('Export this report');
     $labels['export_excel'] = __('Export to Excel (CSV)');

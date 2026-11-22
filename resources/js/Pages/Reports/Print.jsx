@@ -107,6 +107,11 @@ export default function PrintReports({ reports = [], singleReport, dataUrl, repo
     const value = (report, key) => {
         if (key === 'reported_at') return report.reported_at ? new Date(report.reported_at).toLocaleString() : '—';
         if (['report_type', 'risk_level', 'status'].includes(key)) return l[report[key]] || report[key];
+        if (['hipo', 'confirmed_by_investigation'].includes(key)) return report[key] ? l.yes : l.no;
+        if (['department', 'event_class', 'direct_cause', 'underlying_cause', 'root_cause'].includes(key)) return report[key] ? (l.opt?.[key]?.[report[key]] || report[key]) : '—';
+        if (key === 'reported_by_id') return report.reported_by?.name || '—';
+        if (key === 'notify_user_id') return report.notify_user?.name || '—';
+        if (key === 'created_by') return report.user?.name || '—';
         return report[key] || '—';
     };
 
@@ -136,8 +141,8 @@ export default function PrintReports({ reports = [], singleReport, dataUrl, repo
                 </header>
                 {singleReport ? (
                     <div className="react-print-details">
-                        {['report_number', 'title', 'report_type', 'location', 'risk_level', 'status', 'reported_at', 'description', 'corrective_action'].map((key) => (
-                            <section key={key}><strong>{l[key]}</strong><div>{value(singleReport, key)}</div></section>
+                        {['report_number', 'title', 'status', 'location', 'department', 'event_date', 'event_time', 'report_type', 'risk_level', 'event_class', 'hipo', 'description', 'direct_cause', 'direct_cause_comment', 'underlying_cause', 'underlying_cause_comment', 'root_cause', 'root_cause_comment', 'confirmed_by_investigation', 'corrective_action', 'notify_user_id', 'reported_by_id', 'reported_at', 'created_by'].map((key) => (
+                            <section key={key}><strong>{key.endsWith('_comment') ? l[key.replace('_comment', '')] + ' - ' + l.comments : ({ report_type: l.type, risk_level: l.severity, corrective_action: l.immediate_actions, notify_user_id: l.notify, reported_by_id: l.reported_by, reported_at: l.date_reported })[key] || l[key]}</strong><div>{value(singleReport, key)}</div></section>
                         ))}
                     </div>
                 ) : (

@@ -1,3 +1,41 @@
 import React from 'react';
-import {Head,Link,router} from '@inertiajs/react';
-export default function Show({report:r,canEdit,canDelete,labels:l,success}) { const fields=['title','report_type','location','risk_level','status','reported_at','description','corrective_action']; const value=k=>k==='reported_at'?(r.reported_at?new Date(r.reported_at).toLocaleString():'—'):k==='corrective_action'?(r[k]||'—'):(['report_type','risk_level','status'].includes(k)?l[r[k]]:r[k]); return <><Head title={`${r.report_number} | HSE`}/><div className="react-page"><div className="react-actions" style={{marginBottom:18}}><Link className="react-secondary" href="/hse-reports">{l.reports}</Link>{canEdit&&<Link className="react-primary" href={`/hse-reports/${r.id}/edit`}>{l.edit_report}</Link>}{canDelete&&<button className="react-small-danger" onClick={()=>confirm(l.confirm_delete_report)&&router.delete(`/hse-reports/${r.id}`)}>{l.delete_report}</button>}</div>{success&&<div className="react-message">{success}</div>}<section className="react-detail-card"><h1>{l.report_number}: {r.report_number}</h1><div className="react-detail-grid">{fields.map(k=><article key={k}><label>{l[k]}</label><div>{value(k)}</div></article>)}</div></section><section className="react-export"><div><strong>{l.report_number}: {r.report_number}</strong><small>{l.export_report_hint}</small></div><div className="react-actions"><a href={`/hse-reports/${r.id}/export/excel`}>{l.export_excel}</a><a href={`/hse-reports/${r.id}/export/pdf`} target="_blank" rel="noreferrer">{l.export_pdf}</a></div></section></div></>; }
+import { Head, Link, router } from '@inertiajs/react';
+import TrashIcon from '../../Components/TrashIcon';
+import PencilIcon from '../../Components/PencilIcon';
+import SafeNetSheet from '../../Components/SafeNetSheet';
+
+export default function Show({ report: r, canEdit, canDelete, showAuthor, labels: l, success }) {
+    return (
+        <>
+            <Head title={`${r.report_number} | HSE`} />
+            <div className="react-page sn-page">
+                <div className="react-actions" style={{ marginBottom: 18 }}>
+                    <Link className="react-secondary" href="/hse-reports">{l.reports}</Link>
+                    {canEdit && <Link className="react-icon-btn react-icon-edit" href={`/hse-reports/${r.id}/edit`} title={l.edit_report} aria-label={l.edit_report}><PencilIcon /></Link>}
+                    {canDelete && <button className="react-small-danger react-icon-btn" title={l.delete_report} aria-label={l.delete_report} onClick={() => confirm(l.confirm_delete_report) && router.delete(`/hse-reports/${r.id}`)}><TrashIcon /></button>}
+                </div>
+                {success && <div className="react-message">{success}</div>}
+                {showAuthor && (
+                    <div className="sn-author">
+                        <span>{l.created_by}:</span> <strong>{r.user?.name || '—'}</strong>
+                    </div>
+                )}
+                <SafeNetSheet
+                    readOnly
+                    data={r}
+                    labels={l}
+                    refNo={r.report_number}
+                    status={r.status}
+                    names={{ reported_by_id: r.reported_by?.name, notify_user_id: r.notify_user?.name }}
+                />
+                <section className="react-export">
+                    <div><strong>{l.report_number}: {r.report_number}</strong><small>{l.export_report_hint}</small></div>
+                    <div className="react-actions">
+                        <a href={`/hse-reports/${r.id}/export/excel`}>{l.export_excel}</a>
+                        <a href={`/hse-reports/${r.id}/export/pdf`} target="_blank" rel="noreferrer">{l.export_pdf}</a>
+                    </div>
+                </section>
+            </div>
+        </>
+    );
+}
