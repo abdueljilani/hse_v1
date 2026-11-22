@@ -1,4 +1,52 @@
-﻿import React from'react';import{Head,Link,useForm,usePage}from'@inertiajs/react';
-export default function Login({labels:l,status}){const form=useForm({email:'',password:'',remember:false});const errors=usePage().props.errors||{};return<><Head title={l.welcome}/><AuthFrame app={l.app_name}><div className="react-auth-form react-login-form"><p>{l.login_hint}</p>{status&&<div className="react-auth-message">{status}</div>}{Object.values(errors).length>0&&<div className="react-auth-error">{Object.values(errors)[0]}</div>}<form onSubmit={e=>{e.preventDefault();form.post('/login',{onSuccess:()=>window.location.reload()})}}><AuthField label={l.email} type="email" value={form.data.email} error={form.errors.email} change={v=>form.setData('email',v)}/><AuthField label={l.password} type="password" value={form.data.password} error={form.errors.password} change={v=>form.setData('password',v)}/><label className="react-remember"><input type="checkbox" checked={form.data.remember} onChange={e=>form.setData('remember',e.target.checked)}/>{l.remember}</label><button className="react-auth-submit" disabled={form.processing}>{form.processing?<span className="react-auth-spinner"/>:null}{l.login}</button></form><div className="react-auth-links react-login-links"><Link className="react-auth-link-card" href="/register"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/></svg><span>{l.register}</span></Link><Link className="react-auth-link-card" href="/forgot-password"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.2 1.2-1.9 1.4-1.9 3"/><path d="M12 17.5h.01"/></svg><span>{l.forgot}</span></Link></div></div></AuthFrame></>}
-function AuthFrame({app,children}){return <main className="react-auth-page react-login-page"><div className="react-auth-card react-login-card"><section className="react-auth-brand react-login-brand"><img src="/images/logo.png?v=2" alt=""/><h1>{app}</h1><span>safety first</span></section><section className="react-auth-content react-login-content">{children}</section></div></main>}
-export function AuthField({label,type,value,error,change}){return <div className="react-auth-field"><label>{label}</label><input type={type} required value={value} autoComplete={type==='password'?'current-password':type==='email'?'username':'off'} onChange={e=>change(e.target.value)}/>{error&&<small>{error}</small>}</div>}
+﻿import React from 'react';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import AuthLayout, { AuthInput } from '../../Components/AuthLayout';
+
+export default function Login({ labels: l, status }) {
+    const form = useForm({ email: '', password: '', remember: false });
+    const errors = usePage().props.errors || {};
+    // Errors not tied to a visible field (e.g. "pending approval") are shown in the banner.
+    const generalError = Object.entries(errors).find(([k]) => !['email', 'password'].includes(k))?.[1];
+
+    const submit = (e) => {
+        e.preventDefault();
+        form.post('/login', { onSuccess: () => window.location.reload(), onFinish: () => form.reset('password') });
+    };
+
+    return (
+        <AuthLayout title={l.auth_login_title} labels={l}>
+            <header className="lg-head">
+                <h2>{l.auth_login_title}</h2>
+                <p>{l.auth_login_subtitle}</p>
+            </header>
+
+            {status && <div className="lg-banner lg-banner-ok" role="status">{status}</div>}
+            {generalError && <div className="lg-banner lg-banner-error" role="alert">{generalError}</div>}
+
+            <form className="lg-form" onSubmit={submit} noValidate={false}>
+                <AuthInput id="email" label={l.email} icon="mail" type="email" labels={l} autoFocus
+                    value={form.data.email} onChange={(v) => form.setData('email', v)} error={form.errors.email}
+                    autoComplete="username" placeholder={l.auth_email_placeholder} />
+                <AuthInput id="password" label={l.password} icon="lock" type="password" labels={l}
+                    value={form.data.password} onChange={(v) => form.setData('password', v)} error={form.errors.password}
+                    autoComplete="current-password" placeholder={l.auth_password_placeholder} />
+
+                <div className="lg-row">
+                    <button type="button" role="switch" aria-checked={form.data.remember}
+                        className={`lg-switch${form.data.remember ? ' on' : ''}`} onClick={() => form.setData('remember', !form.data.remember)}>
+                        <span className="lg-switch-track"><span className="lg-switch-knob" /></span>
+                        {l.auth_remember}
+                    </button>
+                </div>
+
+                <button className="lg-submit" disabled={form.processing}>
+                    {form.processing && <span className="lg-spinner" aria-hidden="true" />}
+                    {l.auth_login_button}
+                </button>
+            </form>
+
+            <p className="lg-note">{l.auth_forgot_note}</p>
+            <p className="lg-switch-page">{l.auth_no_account} <Link href="/register">{l.auth_request_join}</Link></p>
+        </AuthLayout>
+    );
+}

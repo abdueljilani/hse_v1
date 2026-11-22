@@ -20,9 +20,7 @@ class RegisteredUserController extends Controller
      */
     public function create()
     {
-        return Inertia::render('Auth/Register', ['labels'=>[
-            'app_name'=>__('messages.app_name'),'register'=>__('messages.create_account'),'register_hint'=>__('messages.registration_intro'),'name'=>__('Name'),'email'=>__('Email Address'),'password'=>__('messages.password'),'confirm_password'=>__('messages.confirm_password'),'submit'=>__('messages.register'),'has_account'=>__('messages.already_have_account'),'login'=>__('messages.login_now'),
-        ]]);
+        return Inertia::render('Auth/Register', ['labels' => AuthenticatedSessionController::authLabels()]);
     }
 
     /**
@@ -54,6 +52,6 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         return redirect()->route('login')
-            ->with('status', __('messages.registration_submitted', [], 'ar'));
+            ->with('status', __('messages.registration_submitted'));
     }
 }

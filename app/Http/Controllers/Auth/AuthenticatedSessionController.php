@@ -17,11 +17,13 @@ class AuthenticatedSessionController extends Controller
      */
     public function create()
     {
-        App::setLocale('ar');
+        return Inertia::render('Auth/Login', ['status' => session('status'), 'labels' => self::authLabels()]);
+    }
 
-        return Inertia::render('Auth/Login', ['status'=>session('status'),'labels'=>[
-            'app_name'=>__('messages.app_name'),'welcome'=>app()->getLocale()==='ar'?'مرحباً بعودتك':'Welcome back','login_hint'=>app()->getLocale()==='ar'?'سجّل الدخول للمتابعة إلى نظام تقارير الصحة والسلامة والبيئة.':'Sign in to your account to continue.','email'=>__('messages.email'),'password'=>__('messages.password'),'remember'=>app()->getLocale()==='ar'?'تذكرني':'Remember me','login'=>__('messages.login_now'),'no_account'=>__('messages.no_account_yet'),'register'=>__('messages.create_account'),'forgot'=>app()->getLocale()==='ar'?'هل نسيت كلمة المرور؟':'Forgot your password?','validation'=>__('Please check the highlighted fields.'),
-        ]]);
+    /** Labels for the guest (login / register) pages: every message string plus the current locale. */
+    public static function authLabels(): array
+    {
+        return array_filter(__('messages'), 'is_string') + ['locale' => app()->getLocale(), 'year' => now()->year];
     }
 
     /**

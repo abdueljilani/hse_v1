@@ -9,8 +9,6 @@ const pages = import.meta.glob('./Pages/**/*.jsx');
 const guestPages = new Set([
     'Auth/Login',
     'Auth/Register',
-    'Auth/ForgotPassword',
-    'Auth/ResetPassword',
 ]);
 
 createInertiaApp({
