@@ -310,6 +310,5 @@ return [
   'auth_have_account' => 'Already have an account?',
   'auth_sign_in' => 'Sign in',
   'auth_rights' => '© :year Nafusah Oil Operations B.V',
-  'auth_forgot_note' => 'Forgot your password? Ask your system administrator to reset it.',
   'auth_lang_switch' => 'العربية',
 ];

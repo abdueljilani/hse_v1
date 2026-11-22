@@ -87,7 +87,7 @@ return array (
   'cannot_reset_self' => 'لا يمكنك إعادة تعيين كلمة المرور لحسابك الخاص.',
   'status_changed_email_subject' => '?? ????? ???? ??????',
   'status_changed_email_body' => '?? ????? ???? ?????? (??? :report_number) ???: :status.',
-  'dashboard_summary' => 'تابع البلاغات والمخاطر وإجراءات السلامة في مؤسستك.',
+  'dashboard_summary' => 'تابع البلاغات والمخاطر وإجراءات السلامة في مؤسستك.',
 
   'report_statistics' => 'إحصائيات البلاغات',
   'all_reports_summary' => 'جميع السجلات المرسلة',
@@ -306,6 +306,5 @@ return array (
   'auth_have_account' => 'لديك حساب بالفعل؟',
   'auth_sign_in' => 'سجّل الدخول',
   'auth_rights' => '© :year شركة نفوسة للعمليات النفطية',
-  'auth_forgot_note' => 'نسيت كلمة المرور؟ تواصل مع مدير النظام لإعادة تعيينها.',
   'auth_lang_switch' => 'English',
 );

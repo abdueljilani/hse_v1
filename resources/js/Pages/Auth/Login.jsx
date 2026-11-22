@@ -45,7 +45,6 @@ export default function Login({ labels: l, status }) {
                 </button>
             </form>
 
-            <p className="lg-note">{l.auth_forgot_note}</p>
             <p className="lg-switch-page">{l.auth_no_account} <Link href="/register">{l.auth_request_join}</Link></p>
         </AuthLayout>
     );
