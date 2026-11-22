@@ -12,7 +12,6 @@ export default function Register({ labels: l }) {
         <AuthLayout title={l.auth_register_title} labels={l}>
             <header className="lg-head">
                 <h2>{l.auth_register_title}</h2>
-                <p>{l.auth_register_subtitle}</p>
             </header>
 
             {generalError && <div className="lg-banner lg-banner-error" role="alert">{generalError}</div>}

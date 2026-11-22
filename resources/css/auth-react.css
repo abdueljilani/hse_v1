@@ -115,3 +115,11 @@
   .lg-brand-top strong { font-size:16px; }
   .lg-brand-top small { margin-top:2px; font-size:12px; }
 }
+/* Neutral inputs (no gold border or glow) and a plain logo. */
+.lg-head { margin-bottom:24px; }
+.lg-input input { border-color:#dcdcdc; }
+.lg-input input:hover { border-color:#c4c4c4; }
+.lg-input input:focus { border-color:#171717; box-shadow:none; }
+.lg-input-icon,.lg-input:focus-within .lg-input-icon { color:#9a9a9a; }
+.lg-logo,.lg-brand-top .lg-logo { box-shadow:none; }
+@media(max-width:860px) { .lg-brand-top .lg-logo { box-shadow:none; } }

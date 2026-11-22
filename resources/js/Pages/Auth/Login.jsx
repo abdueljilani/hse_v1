@@ -14,11 +14,7 @@ export default function Login({ labels: l, status }) {
     };
 
     return (
-        <AuthLayout title={l.auth_login_title} labels={l}>
-            <header className="lg-head">
-                <h2>{l.auth_login_title}</h2>
-                <p>{l.auth_login_subtitle}</p>
-            </header>
+        <AuthLayout title={l.auth_login_button} labels={l}>
 
             {status && <div className="lg-banner lg-banner-ok" role="status">{status}</div>}
             {generalError && <div className="lg-banner lg-banner-error" role="alert">{generalError}</div>}
