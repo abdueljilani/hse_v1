@@ -281,11 +281,6 @@ return array (
   'keep_draft' => 'متابعة',
   'discard_draft' => 'البدء من جديد',
   'draft_saved' => 'تم حفظ المسودة على هذا الجهاز',
-  'auth_system_name' => 'نظام تقارير الصحة والسلامة والبيئة',
-  'auth_tagline' => 'السلامة أولاً',
-  'auth_feature_report' => 'بلّغ عن الخطر في دقيقة',
-  'auth_feature_actions' => 'تابع الإجراءات التصحيحية حتى الإغلاق',
-  'auth_feature_analytics' => 'تحليلات وتقارير فورية للإدارة',
   'auth_login_title' => 'مرحباً بعودتك',
   'auth_login_subtitle' => 'سجّل الدخول لمتابعة بلاغاتك.',
   'auth_email_placeholder' => 'name@company.com',
@@ -305,6 +300,5 @@ return array (
   'auth_register_button' => 'إرسال الطلب',
   'auth_have_account' => 'لديك حساب بالفعل؟',
   'auth_sign_in' => 'سجّل الدخول',
-  'auth_rights' => '© :year شركة نفوسة للعمليات النفطية',
   'auth_lang_switch' => 'English',
 );

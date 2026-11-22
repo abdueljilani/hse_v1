@@ -285,11 +285,6 @@ return [
   'keep_draft' => 'Continue',
   'discard_draft' => 'Start over',
   'draft_saved' => 'Draft saved on this device',
-  'auth_system_name' => 'Health, Safety & Environment Reporting',
-  'auth_tagline' => 'Safety first',
-  'auth_feature_report' => 'Report a hazard in a minute',
-  'auth_feature_actions' => 'Track corrective actions to closure',
-  'auth_feature_analytics' => 'Instant analytics for management',
   'auth_login_title' => 'Welcome back',
   'auth_login_subtitle' => 'Sign in to follow up on your reports.',
   'auth_email_placeholder' => 'name@company.com',
@@ -309,6 +304,5 @@ return [
   'auth_register_button' => 'Send request',
   'auth_have_account' => 'Already have an account?',
   'auth_sign_in' => 'Sign in',
-  'auth_rights' => '© :year Nafusah Oil Operations B.V',
   'auth_lang_switch' => 'العربية',
 ];
