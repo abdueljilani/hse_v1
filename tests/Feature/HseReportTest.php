@@ -93,6 +93,7 @@ class HseReportTest extends TestCase
                 'location' => 'Warehouse',
                 'description' => 'A spill was found near the entrance.',
                 'risk_level' => 'high',
+                'event_date' => now()->toDateString(),
             ])
             ->assertRedirect(route('hse-reports.index'));
 
@@ -197,6 +198,7 @@ class HseReportTest extends TestCase
             'location' => $report->location,
             'description' => $report->description,
             'risk_level' => $report->risk_level,
+            'event_date' => $report->event_date?->format('Y-m-d') ?? now()->toDateString(),
             'corrective_action' => $report->corrective_action,
             'reported_at' => $report->reported_at->format('Y-m-d H:i:s'),
             'status' => $status,

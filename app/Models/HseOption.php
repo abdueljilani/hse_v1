@@ -17,10 +17,19 @@ class HseOption extends Model
         return ['is_active' => 'boolean', 'sort_order' => 'integer'];
     }
 
-    /** All options (active and inactive), loaded once per request. */
+    private static ?Collection $cache = null;
+
+    protected static function booted(): void
+    {
+        // Any change to the lists invalidates the in-memory copy.
+        static::saved(fn () => static::$cache = null);
+        static::deleted(fn () => static::$cache = null);
+    }
+
+    /** All options (active and inactive), loaded once and reused until an option changes. */
     public static function allCached(): Collection
     {
-        return once(fn () => static::query()->orderBy('group')->orderBy('sort_order')->orderBy('id')->get());
+        return static::$cache ??= static::query()->orderBy('group')->orderBy('sort_order')->orderBy('id')->get();
     }
 
     /** group => [active keys in display order] — what the forms offer. */
