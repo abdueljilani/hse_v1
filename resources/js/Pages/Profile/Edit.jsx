@@ -4,7 +4,6 @@ import { Head, useForm } from '@inertiajs/react';
 export default function ProfileEdit({ user, status, labels: l }) {
     const profile = useForm({ name: user.name ?? '', email: user.email ?? '' });
     const password = useForm({ current_password: '', password: '', password_confirmation: '' });
-HHH
     return <><Head title={l.profile}/><div className="react-page react-profile-page">
         <header className="react-page-heading"><div><h1>{l.profile}</h1><p>{l.update_profile}</p></div></header>
         {status && <div className="react-message">{status === 'password-updated' ? l.password_updated : l.saved}</div>}
