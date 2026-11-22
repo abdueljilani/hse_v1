@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HseOption;
 use App\Models\HseReport;
 use App\Models\HseReportAction;
 use App\Models\HseReportAttachment;
@@ -170,7 +171,7 @@ private function excelResponse($reports, string $filename, bool $includeDetails 
             __('messages.reported_at'),
         ];
         $optionFields = ['department', 'event_class', 'direct_cause', 'underlying_cause', 'root_cause'];
-        $options = __('messages.hse_options');
+        $options = HseOption::labels();
         if ($includeDetails) {
             array_push($headers,
                 __('messages.description'), __('messages.immediate_actions'),
@@ -351,7 +352,7 @@ private function formProps(): array
 {
     return [
         'labels' => $this->reportUiLabels(),
-        'options' => HseReport::OPTIONS,
+        'options' => HseOption::activeKeys(),
         'users' => User::query()->where('is_approved', true)->orderBy('name')->get(['id', 'name']),
         'currentUserId' => auth()->id(),
         'attachmentLimits' => $this->attachmentLimits(),
@@ -373,18 +374,18 @@ private function safeNetRules(): array
         'title' => 'required|string|max:255',
         'report_type' => 'required|in:hazard,incident,near_miss,observation',
         'location' => 'required|string|max:255',
-        'department' => ['nullable', Rule::in(HseReport::OPTIONS['department'])],
+        'department' => ['nullable', Rule::in(HseOption::keysFor('department'))],
         'event_date' => 'required|date',
         'event_time' => 'nullable|date_format:H:i',
         'risk_level' => 'required|in:low,medium,high,critical',
-        'event_class' => ['nullable', Rule::in(HseReport::OPTIONS['event_class'])],
+        'event_class' => ['nullable', Rule::in(HseOption::keysFor('event_class'))],
         'hipo' => 'boolean',
         'description' => 'required|string',
-        'direct_cause' => ['nullable', Rule::in(HseReport::OPTIONS['direct_cause'])],
+        'direct_cause' => ['nullable', Rule::in(HseOption::keysFor('direct_cause'))],
         'direct_cause_comment' => 'nullable|string',
-        'underlying_cause' => ['nullable', Rule::in(HseReport::OPTIONS['underlying_cause'])],
+        'underlying_cause' => ['nullable', Rule::in(HseOption::keysFor('underlying_cause'))],
         'underlying_cause_comment' => 'nullable|string',
-        'root_cause' => ['nullable', Rule::in(HseReport::OPTIONS['root_cause'])],
+        'root_cause' => ['nullable', Rule::in(HseOption::keysFor('root_cause'))],
         'root_cause_comment' => 'nullable|string',
         'confirmed_by_investigation' => 'boolean',
         'corrective_action' => 'nullable|string',
@@ -700,7 +701,7 @@ public function analytics(Request $request)
             'risk_analysis' => __('Risk Level Analysis'), 'risk_hint' => __('Distribution of reports across risk levels.'),
             'reports' => __('Reports'), 'low' => __('messages.low'), 'medium' => __('messages.medium'),
             'high' => __('messages.high'), 'critical' => __('messages.critical'),
-        ] + array_filter(__('messages'), 'is_string') + ['opt' => __('messages.hse_options')],
+        ] + array_filter(__('messages'), 'is_string') + ['opt' => HseOption::labels()],
     ]);
 }
 
@@ -708,7 +709,7 @@ private function reportUiLabels(): array
 {
     // Every string in lang/messages.php is available to the report pages (keeps the key list in one place).
     $labels = array_filter(__('messages'), 'is_string');
-    $labels['opt'] = __('messages.hse_options');
+    $labels['opt'] = HseOption::labels();
     $labels['export_all_hint'] = __('Export all reports matching the selected filters');
     $labels['export_report_hint'] = __('Export this report');
     $labels['export_excel'] = __('Export to Excel (CSV)');

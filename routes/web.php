@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HseOptionController;
 use App\Http\Controllers\HseReportActionController;
 use App\Http\Controllers\HseReportAttachmentController;
 use App\Http\Controllers\HseReportController;
@@ -97,6 +98,13 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/admin/status-history', [StatusHistoryController::class, 'index'])
         ->name('admin.status-history.index');
+
+    // قوائم الاختيار (الأقسام، التصنيفات، الأسباب)
+    Route::get('/admin/options', [HseOptionController::class, 'index'])->name('admin.options.index');
+    Route::post('/admin/options', [HseOptionController::class, 'store'])->name('admin.options.store');
+    Route::patch('/admin/options/{option}', [HseOptionController::class, 'update'])->name('admin.options.update');
+    Route::post('/admin/options/{option}/move', [HseOptionController::class, 'move'])->name('admin.options.move');
+    Route::delete('/admin/options/{option}', [HseOptionController::class, 'destroy'])->name('admin.options.destroy');
 
     // الملف الشخصي
     Route::get('/profile', [ProfileController::class, 'edit'])

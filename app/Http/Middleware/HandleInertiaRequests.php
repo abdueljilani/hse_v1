@@ -31,7 +31,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => ['user' => $user?->only('id', 'name', 'email', 'role')],
             'app' => [
                 'locale' => app()->getLocale(),
-                'labels' => collect(['app_name','dashboard','reports','new_report','analytics','manage_users','join_requests','status_history','profile','language','english','arabic','logout','close','menu','my_actions','notifications'])
+                'labels' => collect(['app_name','dashboard','reports','new_report','analytics','manage_users','join_requests','status_history','profile','language','english','arabic','logout','close','menu','my_actions','notifications','manage_lists'])
                     ->mapWithKeys(fn (string $key) => [$key => __('messages.' . $key)])
                     ->all(),
             ],

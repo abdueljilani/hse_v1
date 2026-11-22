@@ -7,15 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class HseReport extends Model
 {
-    /** Dropdown option keys for the Safe.Net report form (labels live in lang/messages.php → hse_options). */
-    public const OPTIONS = [
-        'department' => ['operations', 'production', 'maintenance', 'drilling', 'engineering', 'hse', 'logistics', 'security', 'administration', 'other'],
-        'event_class' => ['struck_by_moving_vehicle', 'struck_by_object', 'slip_trip_fall', 'fall_from_height', 'caught_in_between', 'fire_explosion', 'electrical', 'chemical_exposure', 'spill_leak', 'manual_handling', 'environmental_release', 'other'],
-        'direct_cause' => ['human_error', 'unsafe_act', 'unsafe_condition', 'equipment_failure', 'inadequate_ppe', 'procedure_not_followed', 'environmental_conditions', 'other'],
-        'underlying_cause' => ['lack_of_training', 'inadequate_supervision', 'inadequate_procedures', 'poor_communication', 'fatigue', 'inadequate_maintenance', 'time_pressure', 'other'],
-        'root_cause' => ['management_system_failure', 'inadequate_risk_assessment', 'inadequate_design', 'inadequate_standards', 'lack_of_resources', 'organizational_culture', 'other'],
-    ];
-
     protected $fillable = [
         'user_id',
         'report_number',

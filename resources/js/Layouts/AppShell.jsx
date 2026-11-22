@@ -10,6 +10,7 @@ const navItems = [
     { href: '/admin/users', key: 'manage_users', icon: '♙', admin: true },
     { href: '/admin/join-requests', key: 'join_requests', icon: '♧', admin: true, joinCount: true },
     { href: '/admin/status-history', key: 'status_history', icon: '◷', admin: true },
+    { href: '/admin/options', key: 'manage_lists', icon: '☰', admin: true },
     { href: '/profile', key: 'profile', icon: '♙' },
 ];
 
