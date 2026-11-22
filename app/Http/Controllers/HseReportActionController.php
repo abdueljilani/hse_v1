@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\HseReport;
 use App\Models\HseReportAction;
+use App\Models\HseReportAudit;
 use App\Notifications\HseActionNotification;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -62,6 +63,7 @@ class HseReportActionController extends Controller
 
         $data = $request->validate($this->rules());
         $action = $hseReport->actions()->create($data + ['created_by' => $request->user()->id, 'status' => 'open']);
+        HseReportAudit::record($hseReport, 'action_added', $this->summary($action));
 
         $this->notifyAssignee($action, $request);
 
@@ -75,6 +77,7 @@ class HseReportActionController extends Controller
 
         $previousAssignee = $action->assigned_to;
         $action->update($request->validate($this->rules()));
+        HseReportAudit::record($hseReport, 'action_updated', $this->summary($action));
 
         if ((int) $action->assigned_to !== (int) $previousAssignee) {
             $this->notifyAssignee($action, $request);
@@ -103,9 +106,11 @@ class HseReportActionController extends Controller
             if ($creator && (int) $creator->id !== (int) $request->user()->id) {
                 $creator->notify(new HseActionNotification($action, 'completed', $request->user()->name));
             }
+            HseReportAudit::record($hseReport, 'action_completed', $this->summary($action));
             $message = __('messages.action_completed');
         } else {
             $action->update(['status' => 'open', 'completed_at' => null, 'completed_by' => null, 'completion_note' => null]);
+            HseReportAudit::record($hseReport, 'action_reopened', $this->summary($action));
             $message = __('messages.action_reopened');
         }
 
@@ -118,8 +123,14 @@ class HseReportActionController extends Controller
         $this->ensureBelongs($hseReport, $action);
 
         $action->delete();
+        HseReportAudit::record($hseReport, 'action_deleted', $this->summary($action));
 
         return back()->with('success', __('messages.action_deleted'));
+    }
+
+    private function summary(HseReportAction $action): array
+    {
+        return ['name' => mb_substr($action->description, 0, 120), 'assignee' => $action->assignee?->name];
     }
 
     private function rules(): array

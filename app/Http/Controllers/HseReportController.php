@@ -359,6 +359,36 @@ private function formProps(): array
     ];
 }
 
+/** Latest history entries of a report, with user-id fields resolved to names. */
+private function auditTrail(HseReport $report): array
+{
+    $audits = $report->audits()->limit(100)->get();
+
+    $userIds = $audits->flatMap(fn ($a) => collect($a->changes ?? [])
+        ->only(['notify_user_id', 'reported_by_id', 'user_id'])->flatten())
+        ->filter()->unique()->values();
+    $names = User::whereIn('id', $userIds)->pluck('name', 'id');
+
+    return $audits->map(function ($audit) use ($names) {
+        $changes = $audit->changes;
+        if ($audit->event === 'updated') {
+            foreach (['notify_user_id', 'reported_by_id', 'user_id'] as $field) {
+                if (isset($changes[$field])) {
+                    $changes[$field] = array_map(fn ($id) => $id ? ($names[$id] ?? "#{$id}") : null, $changes[$field]);
+                }
+            }
+        }
+
+        return [
+            'id' => $audit->id,
+            'event' => $audit->event,
+            'user_name' => $audit->user_name,
+            'changes' => $changes,
+            'created_at' => $audit->created_at,
+        ];
+    })->all();
+}
+
 private function attachmentLimits(): array
 {
     return [
@@ -414,6 +444,7 @@ public function show(HseReport $hseReport)
         'report' => $hseReport,
         'canAttach' => $hseReport->acceptsAttachmentsFrom(auth()->user()),
         'canManageActions' => $isStaff,
+        'audits' => $isStaff ? $this->auditTrail($hseReport) : [],
         'users' => $isStaff ? User::query()->where('is_approved', true)->orderBy('name')->get(['id', 'name']) : [],
         'attachmentLimits' => $this->attachmentLimits(),
         'showAuthor' => auth()->user()?->isHseOfficer() || auth()->user()?->isAdmin(),
@@ -513,6 +544,12 @@ public function edit(HseReport $hseReport)
         'report_number' => 'required|string|max:255|unique:hse_reports,report_number,' . $hseReport->id,
         'status' => 'required|in:in_progress,processed,closed',
     ] + $this->safeNetRules());
+
+    // The form edits reported_at to the minute: an unchanged value must not drop the stored seconds.
+    if (! empty($validated['reported_at']) && $hseReport->reported_at
+        && Carbon::parse($validated['reported_at'])->format('Y-m-d H:i') === $hseReport->reported_at->format('Y-m-d H:i')) {
+        unset($validated['reported_at']);
+    }
 
     $allowedTransitions = [
         'open' => ['open', 'in_progress'],

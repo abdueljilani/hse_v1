@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\HseReport;
 use App\Models\HseReportAttachment;
+use App\Models\HseReportAudit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -57,6 +58,7 @@ class HseReportAttachmentController extends Controller
         abort_unless($canDelete, 403);
 
         $attachment->delete();
+        HseReportAudit::record($hseReport, 'attachment_deleted', ['name' => $attachment->original_name]);
 
         return back()->with('success', __('messages.attachment_deleted'));
     }

@@ -17,7 +17,13 @@ export default function ReportForm({ labels: l, form, submitLabel, submit, editi
 
     return (
         <div className="react-page sn-page">
-            <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
+            <form onSubmit={(e) => {
+                e.preventDefault();
+                // <input type="datetime-local"> is in the browser's time zone; send an absolute (UTC) instant
+                // so the server stores the moment the user picked, whatever the server's time zone is.
+                form.transform((data) => ({ ...data, reported_at: data.reported_at ? new Date(data.reported_at).toISOString() : '' }));
+                submit();
+            }}>
                 <SafeNetSheet
                     data={form.data}
                     setData={form.setData}

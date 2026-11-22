@@ -35,13 +35,16 @@ class HseReportAttachment extends Model
     {
         $path = $file->store('hse-reports/' . $report->id, self::DISK);
 
-        return $report->attachments()->create([
+        $attachment = $report->attachments()->create([
             'user_id' => $userId,
             'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
             'path' => $path,
             'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
             'size' => $file->getSize(),
         ]);
+        HseReportAudit::record($report, 'attachment_added', ['name' => $attachment->original_name]);
+
+        return $attachment;
     }
 
     protected static function booted(): void

@@ -5,8 +5,9 @@ import PencilIcon from '../../Components/PencilIcon';
 import SafeNetSheet from '../../Components/SafeNetSheet';
 import { AttachmentGallery } from '../../Components/Attachments';
 import ActionsPanel from '../../Components/ActionsPanel';
+import AuditTimeline from '../../Components/AuditTimeline';
 
-export default function Show({ report: r, canEdit, canDelete, canAttach, attachmentLimits, canManageActions, users, showAuthor, labels: l, success }) {
+export default function Show({ report: r, canEdit, canDelete, canAttach, attachmentLimits, canManageActions, users, audits, showAuthor, labels: l, success }) {
     return (
         <>
             <Head title={`${r.report_number} | HSE`} />
@@ -32,6 +33,7 @@ export default function Show({ report: r, canEdit, canDelete, canAttach, attachm
                 />
                 <div className="sn-after"><ActionsPanel report={r} labels={l} canManage={canManageActions} users={users} /></div>
                 <div className="sn-after"><AttachmentGallery report={r} labels={l} limits={attachmentLimits} canAttach={canAttach} /></div>
+                {showAuthor && <div className="sn-after"><AuditTimeline audits={audits} labels={l} /></div>}
                 <section className="react-export">
                     <div><strong>{l.report_number}: {r.report_number}</strong><small>{l.export_report_hint}</small></div>
                     <div className="react-actions">
