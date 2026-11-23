@@ -23,7 +23,7 @@ class ProfileTest extends TestCase
 
     public function test_profile_information_can_be_updated(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
 
         $response = $this
             ->actingAs($user)
@@ -45,7 +45,7 @@ class ProfileTest extends TestCase
 
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
 
         $response = $this
             ->actingAs($user)
@@ -59,6 +59,30 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->refresh()->email_verified_at);
+    }
+
+    public function test_employees_cannot_change_their_name_or_email(): void
+    {
+        $user = User::factory()->create(['role' => 'employee', 'name' => 'Original', 'email' => 'original@example.com']);
+
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'Changed', 'email' => 'changed@example.com'])
+            ->assertForbidden();
+
+        $this->assertSame('Original', $user->fresh()->name);
+        $this->assertSame('original@example.com', $user->fresh()->email);
+    }
+
+    public function test_profile_page_shows_identity_lock_and_activity_for_employees(): void
+    {
+        $user = User::factory()->create(['role' => 'employee']);
+
+        $this->actingAs($user)->get('/profile')
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+                ->component('Profile/Edit')
+                ->where('canEditIdentity', false)
+                ->where('stats.reports', 0)
+                ->where('user.role', 'employee'));
     }
 
     public function test_users_cannot_delete_their_account_from_the_profile_page(): void

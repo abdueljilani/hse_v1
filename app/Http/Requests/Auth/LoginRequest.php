@@ -75,12 +75,12 @@ class LoginRequest extends FormRequest
 
             if ($pendingUser && Hash::check((string) $this->input('password'), $pendingUser->password)) {
                 throw ValidationException::withMessages([
-                    'email' => __('messages.account_pending_approval', [], 'ar'),
+                    'email' => __('messages.account_pending_approval'),
                 ]);
             }
 
             throw ValidationException::withMessages([
-                'email' => 'بيانات تسجيل الدخول غير صحيحة.',
+                'email' => __('auth.failed'),
             ]);
         }
 
@@ -103,7 +103,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-                'email' => 'محاولات تسجيل دخول كثيرة. يرجى المحاولة بعد '.$seconds.' ثانية.',
+                'email' => __('auth.throttle', ['seconds' => $seconds, 'minutes' => ceil($seconds / 60)]),
         ]);
     }
 
