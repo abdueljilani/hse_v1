@@ -159,7 +159,6 @@
 
 /* Hero header */
 .sn-hero { position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px; padding:20px 24px; overflow:hidden; border:1px solid var(--sn-line); border-radius:18px; background:linear-gradient(135deg,#ffffff 0%,#fffaf0 100%); box-shadow:0 6px 18px #17140d0a; }
-.sn-hero::before { content:""; position:absolute; top:0; bottom:0; inset-inline-start:0; width:5px; background:linear-gradient(180deg,#ffb000,#f2a900); }
 .sn-hero-brand { display:flex; align-items:center; gap:14px; }
 .sn-hero-logo { display:grid; place-items:center; width:54px; height:54px; border:1px solid #ece7dc; border-radius:15px; background:#fff; }
 .sn-hero-logo img { width:40px; height:40px; object-fit:contain; }
