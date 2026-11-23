@@ -105,3 +105,11 @@
   .lg-logo img { width:46px; height:46px; }
 }
 @media (prefers-reduced-motion:reduce) { .lg-shell { animation:none; } .lg-spinner { animation-duration:2s; } .lg-submit,.lg-switch-knob { transition:none; } }
+
+/* 3D logo (follows the pointer) */
+.l3d { position:relative; display:grid; place-items:center; margin-bottom:4px; perspective:700px; }
+.l3d-rotor { position:relative; width:100%; height:100%; transform-style:preserve-3d; will-change:transform; }
+.l3d-layer { position:absolute; inset:0; width:100%; height:100%; overflow:visible; backface-visibility:visible; }
+.l3d-shadow { position:absolute; bottom:-6px; left:20%; width:60%; height:14px; border-radius:50%; background:radial-gradient(ellipse at center,#00000038 0,transparent 70%); filter:blur(3px); pointer-events:none; }
+.lg-identity { gap:14px; }
+@media(max-width:520px) { .l3d { transform:scale(.82); margin:-12px 0 -8px; } }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Head } from '@inertiajs/react';
+import Logo3D from './Logo3D';
 
 const Icon = ({ d, size = 18 }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -71,7 +72,7 @@ export default function AuthLayout({ title, labels: l, children }) {
 
                 <div className="lg-shell">
                     <div className="lg-identity">
-                        <span className="lg-logo"><img src="/images/logo.png?v=2" alt="" /></span>
+                        <Logo3D size={132} />
                         <strong>{l.app_name}</strong>
                         <small>{l.company_name}</small>
                     </div>
