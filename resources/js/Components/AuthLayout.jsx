@@ -64,24 +64,18 @@ export default function AuthLayout({ title, labels: l, children }) {
         <>
             <Head title={title} />
             <main className="lg-page" dir={isAr ? 'rtl' : 'ltr'}>
-                <div className="lg-card">
-                    <aside className="lg-brand">
-                        <span className="lg-stripes" aria-hidden="true" />
-                        <div className="lg-brand-top">
-                            <span className="lg-logo"><img src="/images/logo.png?v=2" alt="" /></span>
-                            <div>
-                                <strong>{l.app_name}</strong>
-                                <small>{l.company_name}</small>
-                            </div>
-                        </div>
-                    </aside>
+                <span className="lg-blob" aria-hidden="true" />
+                <a className="lg-lang" href={`/language/${isAr ? 'en' : 'ar'}`}>
+                    <Icon d={ICONS.globe} size={15} />{l.auth_lang_switch}
+                </a>
 
-                    <section className="lg-panel">
-                        <a className="lg-lang" href={`/language/${isAr ? 'en' : 'ar'}`}>
-                            <Icon d={ICONS.globe} size={15} />{l.auth_lang_switch}
-                        </a>
-                        <div className="lg-form-wrap">{children}</div>
-                    </section>
+                <div className="lg-shell">
+                    <div className="lg-identity">
+                        <span className="lg-logo"><img src="/images/logo.png?v=2" alt="" /></span>
+                        <strong>{l.app_name}</strong>
+                        <small>{l.company_name}</small>
+                    </div>
+                    <div className="lg-card">{children}</div>
                 </div>
             </main>
         </>
