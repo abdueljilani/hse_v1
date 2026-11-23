@@ -172,8 +172,8 @@
 .sn-meta-item .react-badge { align-self:flex-start; }
 .sn-status-select { padding:5px 10px; border:1px solid #dcdcdc; border-radius:8px; background:#fff; color:var(--sn-ink); font:700 13px Tajawal,sans-serif; cursor:pointer; }
 
-.sn-note { display:flex; align-items:center; gap:10px; padding:12px 16px; border:1px solid #f0dca6; border-radius:12px; background:var(--sn-gold-soft); color:#5c4500; font-size:13.5px; font-weight:600; }
-.sn-note::before { content:"i"; display:grid; place-items:center; flex-shrink:0; width:22px; height:22px; border-radius:50%; background:var(--sn-gold); color:var(--sn-ink); font:800 13px Georgia,serif; }
+.sn-note { display:flex; align-items:center; gap:9px; padding:10px 14px; border:1px solid #ece8df; border-radius:12px; background:#fbfaf7; color:#77706a; font-size:13px; font-weight:500; }
+.sn-note::before { content:"i"; display:grid; place-items:center; flex-shrink:0; width:18px; height:18px; border:1.5px solid #bdb6a8; border-radius:50%; color:#9a9283; font:700 11px Georgia,serif; }
 
 /* Title */
 .sn-title-field { display:flex; flex-direction:column; gap:8px; padding:18px 22px; border:1px solid var(--sn-line); border-radius:16px; background:#fff; box-shadow:0 6px 18px #17140d0a; }
