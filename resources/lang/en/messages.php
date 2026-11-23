@@ -298,7 +298,7 @@ return [
   'auth_name_placeholder' => 'Your full name',
   'auth_password_rule' => 'At least 8 characters',
   'auth_confirm_placeholder' => 'Repeat the password',
-  'auth_register_button' => 'Send request',
+  'auth_register_button' => 'Create account',
   'auth_have_account' => 'Already have an account?',
   'auth_sign_in' => 'Sign in',
   'auth_lang_switch' => 'العربية',

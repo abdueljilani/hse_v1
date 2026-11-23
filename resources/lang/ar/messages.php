@@ -294,7 +294,7 @@ return array (
   'auth_name_placeholder' => 'اسمك الكامل',
   'auth_password_rule' => 'ثمانية أحرف على الأقل',
   'auth_confirm_placeholder' => 'أعد كتابة كلمة المرور',
-  'auth_register_button' => 'إرسال الطلب',
+  'auth_register_button' => 'إنشاء حساب',
   'auth_have_account' => 'لديك حساب بالفعل؟',
   'auth_sign_in' => 'سجّل الدخول',
   'auth_lang_switch' => 'English',
