@@ -66,7 +66,7 @@ export default function AppShell({ children }) {
         {menuOpen && <button className="hse-sidebar-overlay" aria-label={labels.close || 'Close'} onClick={() => setMenuOpen(false)} />}
         <aside className={`hse-sidebar${menuOpen ? ' is-open' : ''}`}>
             <div className="hse-brand">
-                <img src="/images/logo.png?v=2" alt="" />
+                <img src="/images/logo-symbol.svg" alt="" />
                 <span>{labels.app_name || 'HSE Reporting System'}</span>
                 <button className="hse-mobile-close" onClick={() => setMenuOpen(false)} aria-label={labels.close || 'Close'}>×</button>
             </div>

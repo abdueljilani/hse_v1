@@ -129,7 +129,7 @@ export default function SafeNetSheet({ data, setData, errors = {}, labels: l, op
         <div className={`sn-sheet${readOnly ? ' sn-readonly' : ''}`}>
             <header className="sn-hero">
                 <div className="sn-hero-brand">
-                    <span className="sn-hero-logo"><img src="/images/logo.png" alt="" /></span>
+                    <span className="sn-hero-logo"><img src="/images/logo-symbol.svg" alt="" /></span>
                     <div>
                         <small>{l.company_name}</small>
                         <h1>{l.safenet_report}</h1>

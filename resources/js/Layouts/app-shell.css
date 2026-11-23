@@ -3,8 +3,7 @@ body { margin:0; }
 .hse-shell { min-height:100vh; display:flex; background:#f7f6f2; color:#171717; font-family:Tajawal,'Segoe UI',sans-serif; }
 .hse-sidebar { position:sticky; top:0; z-index:30; display:flex; width:256px; height:100vh; flex:0 0 256px; flex-direction:column; overflow-y:auto; background:#111; color:#fff; }
 .hse-brand { min-height:72px; display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid #343434; font-size:13px; font-weight:800; }
-.hse-brand img { width:44px; height:44px; object-fit:cover; object-position:top; border:1px solid #ffffffaa; border-radius:11px; background:linear-gradient(145deg,#fff,#f5e6bd); box-shadow:0 2px 0 #a87600,0 5px 12px #0009, inset 0 1px 2px #fff; filter:drop-shadow(0 0 5px #ffb00035); transform:perspective(260px) rotateY(-5deg); transition:transform .2s ease,box-shadow .2s ease; }
-.hse-brand:hover img { transform:perspective(260px) rotateY(0) translateY(-1px); box-shadow:0 3px 0 #a87600,0 8px 16px #000a,inset 0 1px 2px #fff; }
+.hse-brand img { width:44px; height:44px; padding:6px; object-fit:contain; border-radius:12px; background:#fff; }
 .hse-brand span { flex:1; }
 .hse-nav { display:grid; gap:5px; padding:14px 12px; }
 .hse-nav-link { min-height:44px; display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:9px; color:#e8e8e8; font-size:13px; text-decoration:none; transition:background .18s,color .18s; }
