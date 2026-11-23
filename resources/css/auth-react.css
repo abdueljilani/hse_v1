@@ -93,8 +93,8 @@
 
 /* Switch between login and register */
 .lg-switch-page { margin:20px 0 0; color:var(--muted); font-size:14px; text-align:center; }
-.lg-switch-page a { color:var(--ink); font-weight:800; text-decoration:none; border-bottom:2px solid #ffb00080; transition:border-color .18s; }
-.lg-switch-page a:hover { border-bottom-color:var(--gold); }
+.lg-switch-page a { color:var(--ink); font-weight:800; text-decoration:none; transition:color .18s; }
+.lg-switch-page a:hover { color:#b07d00; }
 
 @media(max-width:520px) {
   .lg-page { align-items:flex-start; padding:76px 16px 32px; }
