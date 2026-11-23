@@ -48,8 +48,8 @@ export default function Logo3D({ size = 150 }) {
             if (t - lastMove > 2500) {
                 target = { x: resting.x + Math.sin(t / 1700) * 7, y: resting.y + Math.sin(t / 2300) * 18 };
             }
-            current.x += (target.x - current.x) * 0.16;
-            current.y += (target.y - current.y) * 0.16;
+            current.x += (target.x - current.x) * 0.2;
+            current.y += (target.y - current.y) * 0.2;
             el.style.transform = `rotateX(${current.x.toFixed(2)}deg) rotateY(${current.y.toFixed(2)}deg)`;
             if (shadow.current) {
                 shadow.current.style.transform = `translateX(${(current.y * 0.6).toFixed(1)}px) scaleX(${(1 - Math.abs(current.y) / 140).toFixed(3)})`;
