@@ -6,8 +6,9 @@ import SafeNetSheet from '../../Components/SafeNetSheet';
 import { AttachmentGallery } from '../../Components/Attachments';
 import ActionsPanel from '../../Components/ActionsPanel';
 import AuditTimeline from '../../Components/AuditTimeline';
+import WorkflowPanel from '../../Components/WorkflowPanel';
 
-export default function Show({ report: r, canEdit, canDelete, canAttach, attachmentLimits, canManageActions, users, audits, showAuthor, labels: l, success }) {
+export default function Show({ report: r, canEdit, canDelete, canAttach, attachmentLimits, canManageActions, users, audits, showAuthor, workflow, labels: l, success }) {
     return (
         <>
             <Head title={`${r.report_number} | HSE`} />
@@ -18,6 +19,7 @@ export default function Show({ report: r, canEdit, canDelete, canAttach, attachm
                     {canDelete && <button className="react-small-danger react-icon-btn" title={l.delete_report} aria-label={l.delete_report} onClick={() => confirm(l.confirm_delete_report) && router.delete(`/hse-reports/${r.id}`)}><TrashIcon /></button>}
                 </div>
                 {success && <div className="react-message">{success}</div>}
+                <div className="sn-before"><WorkflowPanel report={r} workflow={workflow} labels={l} canEdit={canEdit} /></div>
                 {showAuthor && (
                     <div className="sn-author">
                         <span>{l.created_by}:</span> <strong>{r.user?.name || '—'}</strong>

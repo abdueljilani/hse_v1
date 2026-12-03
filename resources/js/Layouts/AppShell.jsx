@@ -21,7 +21,7 @@ export default function AppShell({ children }) {
     const app = props.app || {};
     const labels = app.labels || {};
     const isAdmin = user?.role === 'admin';
-    const canViewReports = isAdmin || user?.role === 'hse_officer';
+    const canViewReports = isAdmin || ['hse_officer', 'hse_manager'].includes(user?.role);
     const [menuOpen, setMenuOpen] = useState(false);
     const [unreadReports, setUnreadReports] = useState(Number(props.unreadReportNotificationCount || 0));
     const [loggingOut, setLoggingOut] = useState(false);

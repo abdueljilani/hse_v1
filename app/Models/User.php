@@ -11,6 +11,10 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    public const ROLES = ['employee', 'hse_officer', 'hse_manager', 'admin'];
+
+    public const STAFF_ROLES = ['hse_officer', 'hse_manager', 'admin'];
+
     protected $fillable = [
         'name',
         'email',
@@ -51,5 +55,23 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /** HSE manager: every HSE permission (incl. approving closures), but none of the admin pages. */
+    public function isHseManager(): bool
+    {
+        return $this->role === 'hse_manager';
+    }
+
+    /** The HSE team: officers, managers and admins. */
+    public function isStaff(): bool
+    {
+        return in_array($this->role, self::STAFF_ROLES, true);
+    }
+
+    /** Who may approve closing a report. */
+    public function canApproveReports(): bool
+    {
+        return $this->isHseManager() || $this->isAdmin();
     }
 }

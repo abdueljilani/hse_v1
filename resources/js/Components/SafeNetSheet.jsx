@@ -1,4 +1,71 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+
+const OTHER = 'other';
+
+/**
+ * A dropdown whose "Other" option opens a text box for a value that is not in the list.
+ * The typed text is stored in the field itself; while it is empty the field holds "other".
+ */
+function OtherSelect({ value, list, labelOf, placeholder, otherPlaceholder, backLabel, onChange }) {
+    const current = value ?? '';
+    const hasOther = list.includes(OTHER);
+    const [otherMode, setOtherMode] = useState(hasOther && (current === OTHER || (current !== '' && !list.includes(current))));
+    const [focusText, setFocusText] = useState(false);
+    const textRef = useRef(null);
+
+    // Follow outside changes to the value (e.g. "Discard draft" clears the form).
+    useEffect(() => {
+        if (current === '' || (list.includes(current) && current !== OTHER)) setOtherMode(false);
+        else if (hasOther) setOtherMode(true);
+    }, [current]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(() => {
+        if (focusText && textRef.current) {
+            textRef.current.focus();
+            setFocusText(false);
+        }
+    }, [focusText]);
+
+    const pick = (v) => {
+        if (v === OTHER && hasOther) {
+            setOtherMode(true);
+            setFocusText(true);
+            onChange(OTHER);
+            return;
+        }
+        setOtherMode(false);
+        onChange(v);
+    };
+
+    // A custom value no longer in the list (e.g. the "other" option was removed) still shows as an option.
+    const orphan = !hasOther && current !== '' && !list.includes(current);
+
+    // "Other" turns the same box into a text field; the × button brings the list back.
+    if (otherMode) {
+        return (
+            <div className="sn-other">
+                <input
+                    ref={textRef}
+                    className="sn-input"
+                    type="text"
+                    maxLength={255}
+                    value={current === OTHER ? '' : current}
+                    placeholder={otherPlaceholder}
+                    onChange={(e) => onChange(e.target.value.trim() === '' ? OTHER : e.target.value)}
+                />
+                <button type="button" className="sn-other-back" aria-label={backLabel} title={backLabel} onClick={() => pick('')}>×</button>
+            </div>
+        );
+    }
+
+    return (
+        <select className="sn-input" value={current} onChange={(e) => pick(e.target.value)}>
+            <option value="">{placeholder}</option>
+            {orphan && <option value={current}>{labelOf(current)}</option>}
+            {list.map((o) => <option key={o} value={o}>{labelOf(o)}</option>)}
+        </select>
+    );
+}
 
 const TYPES = ['hazard', 'incident', 'near_miss', 'observation'];
 const SEVERITIES = ['low', 'medium', 'high', 'critical'];
@@ -76,10 +143,15 @@ export default function SafeNetSheet({ data, setData, errors = {}, labels: l, op
         readOnly
             ? <div className="sn-value">{show(labelOf(data[key]))}</div>
             : (
-                <select className="sn-input" value={data[key] ?? ''} onChange={set(key)}>
-                    <option value="">{placeholder}</option>
-                    {list.map((o) => <option key={o} value={o}>{labelOf(o)}</option>)}
-                </select>
+                <OtherSelect
+                    value={data[key]}
+                    list={list}
+                    labelOf={labelOf}
+                    placeholder={placeholder}
+                    otherPlaceholder={l.other_placeholder}
+                    backLabel={l.back_to_list}
+                    onChange={(v) => setData(key, v)}
+                />
             );
 
     const area = (key, rows = 4, extra = {}) =>
@@ -164,9 +236,9 @@ export default function SafeNetSheet({ data, setData, errors = {}, labels: l, op
 
             <Section icon="event" step={next()} title={l.section_event} hint={l.section_event_hint}>
                 <div className="sn-grid">
-                    <Field {...fp} label={l.location} k="location" req>{input('location', 'text', { required: true, placeholder: l.location_placeholder })}</Field>
+                    <Field {...fp} label={l.location} k="location" req>{select('location', options.location || [], (k) => opt('location', k))}</Field>
                     <Field {...fp} label={l.department} k="department">{select('department', options.department || [], (k) => opt('department', k))}</Field>
-                    <Field {...fp} label={l.event_date} k="event_date" req>{input('event_date', 'date', { required: true, max: new Date().toISOString().slice(0, 10) })}</Field>
+                    <Field {...fp} label={l.event_date} k="event_date" req>{input('event_date', 'date', { required: true, max: toLocalInput().slice(0, 10) })}</Field>
                     <Field {...fp} label={l.event_time} k="event_time">{input('event_time', 'time')}</Field>
                 </div>
             </Section>

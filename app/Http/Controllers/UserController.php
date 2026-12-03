@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class UserController extends Controller
@@ -47,7 +48,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'role' => ['required', 'in:employee,hse_officer,admin'],
+            'role' => ['required', Rule::in(User::ROLES)],
         ]);
 
         User::create([
@@ -84,7 +85,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email,' . $user->id],
             'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
-            'role' => ['required', 'in:employee,hse_officer,admin'],
+            'role' => ['required', Rule::in(User::ROLES)],
         ]);
 
         if ((int) $user->id === (int) auth()->id() && $request->input('role') !== 'admin') {
@@ -141,7 +142,7 @@ class UserController extends Controller
 
     private function labels(): array
     {
-        $keys = ['manage_users','users','join_requests','create_user','name','email','role','actions','employee','hse_officer','admin','edit_user','reset_password','delete','confirm_reset_password','confirm_delete_user','no_users','enter_details','save','cancel','save_changes','reset_password_hint'];
+        $keys = ['manage_users','users','join_requests','create_user','name','email','role','actions','employee','hse_officer','hse_manager','admin','edit_user','reset_password','delete','confirm_reset_password','confirm_delete_user','no_users','enter_details','save','cancel','save_changes','reset_password_hint'];
         $labels=[]; foreach($keys as $key) $labels[$key]=__('messages.'.$key);
         $labels['password']=__('Password'); $labels['confirm_password']=__('Confirm Password'); $labels['leave_blank']=__('Leave blank to keep current');
         return $labels;

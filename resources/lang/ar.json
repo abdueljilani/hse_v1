@@ -20,7 +20,7 @@
     "Export to Excel (CSV)": "تصدير إلى Excel (CSV)",
     "Export the reports shown in this list": "تصدير التقارير الظاهرة في هذه القائمة",
     "Export this report": "تصدير هذا التقرير",
-    "Print \/ Save as PDF": "طباعة \/ حفظ كـ PDF",
+    "Print / Save as PDF": "طباعة / حفظ كـ PDF",
     "Monthly Reports": "التقارير الشهرية",
     "Risk Level Analysis": "تحليل مستوى الخطورة",
     "Profile": "الملف الشخصي",
@@ -49,5 +49,13 @@
     "Export all reports matching the selected filters": "تصدير كل التقارير المطابقة للفلاتر المحددة",
     "Choose a date range, risk level, or report status.": "اختر فترة زمنية أو مستوى خطورة أو حالة التقرير.",
     "Number of reports recorded in each of the last 12 months.": "عدد التقارير المسجلة في كل شهر من آخر 12 شهراً.",
-    "Distribution of reports across risk levels.": "توزيع التقارير حسب مستوى الخطورة."
+    "Distribution of reports across risk levels.": "توزيع التقارير حسب مستوى الخطورة.",
+    "Print": "طباعة",
+    "Confirm": "تأكيد",
+    "Log Out": "تسجيل الخروج",
+    "Resend Verification Email": "إعادة إرسال رسالة التحقق",
+    "Verify Email": "تأكيد البريد الإلكتروني",
+    "Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn't receive the email, we will gladly send you another.": "شكراً لتسجيلك! قبل البدء، يرجى تأكيد بريدك الإلكتروني بالضغط على الرابط الذي أرسلناه إليك. إذا لم تصلك الرسالة فسنرسل لك رسالة أخرى.",
+    "A new verification link has been sent to the email address you provided during registration.": "تم إرسال رابط تحقق جديد إلى البريد الإلكتروني الذي سجلت به.",
+    "This is a secure area of the application. Please confirm your password before continuing.": "هذه منطقة محمية من النظام. يرجى تأكيد كلمة المرور للمتابعة."
 }

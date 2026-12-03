@@ -54,6 +54,6 @@ class ProfileController extends Controller
 
     private function canEditIdentity($user): bool
     {
-        return $user->isAdmin() || $user->isHseOfficer();
+        return $user->isStaff();
     }
 }

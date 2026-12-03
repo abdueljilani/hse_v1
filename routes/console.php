@@ -34,3 +34,30 @@ Artisan::command('hse:remind-overdue-actions', function () {
 })->purpose('Notify assignees about overdue HSE corrective actions');
 
 Schedule::command('hse:remind-overdue-actions')->dailyAt('08:00');
+
+// تصعيد يومي للبلاغات التي تجاوزت المدة المسموحة في مرحلتها (مرة واحدة في اليوم لكل بلاغ):
+// يصل تنبيه لمديري HSE (أو المسؤولين عن النظام إن لم يوجد مدير) وللمسؤول عن البلاغ.
+Artisan::command('hse:escalate-overdue-reports', function () {
+    $managers = \App\Models\User::query()->where('role', 'hse_manager')->where('is_approved', true)->get();
+    if ($managers->isEmpty()) {
+        $managers = \App\Models\User::query()->where('role', 'admin')->where('is_approved', true)->get();
+    }
+    $sent = 0;
+
+    \App\Models\HseReport::query()
+        ->overdue()
+        ->where(fn ($q) => $q->whereNull('last_escalated_at')->orWhereDate('last_escalated_at', '<', today()))
+        ->with('owner')
+        ->chunkById(100, function ($reports) use ($managers, &$sent) {
+            foreach ($reports as $report) {
+                $recipients = $report->owner ? $managers->merge([$report->owner]) : $managers;
+                \Illuminate\Support\Facades\Notification::send($recipients, new \App\Notifications\HseReportWorkflowNotification($report, 'overdue'));
+                $report->forceFill(['last_escalated_at' => now()])->saveQuietly();
+                $sent++;
+            }
+        });
+
+    $this->info("Overdue reports escalated: {$sent}");
+})->purpose('Escalate HSE reports that stayed in their workflow stage past the time limit');
+
+Schedule::command('hse:escalate-overdue-reports')->dailyAt('08:00');

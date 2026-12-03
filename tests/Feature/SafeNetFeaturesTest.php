@@ -57,22 +57,43 @@ class SafeNetFeaturesTest extends TestCase
         $this->assertDatabaseHas('hse_reports', ['direct_cause' => 'human_error', 'root_cause' => 'lack_of_resources', 'hipo' => true]);
     }
 
-    public function test_unknown_list_values_are_rejected(): void
+    public function test_other_option_accepts_free_text(): void
     {
+        $this->actingAs($this->user('hse_officer'))
+            ->post(route('hse-reports.store'), $this->validInput() + ['department' => 'Warehouse B', 'root_cause' => 'Supplier delay'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('hse_reports', ['department' => 'Warehouse B', 'root_cause' => 'Supplier delay']);
+    }
+
+    public function test_search_matches_location_by_its_translated_name(): void
+    {
+        $officer = $this->user('hse_officer');
+        $this->actingAs($officer)->post(route('hse-reports.store'), ['location' => 'office'] + $this->validInput())->assertSessionHasNoErrors();
+        $this->actingAs($officer)->post(route('hse-reports.store'), ['location' => 'road'] + $this->validInput())->assertSessionHasNoErrors();
+
+        $this->actingAs($officer)->get(route('hse-reports.index', ['search' => 'مكتب']))
+            ->assertInertia(fn (Assert $page) => $page->has('reports.data', 1)->where('reports.data.0.location', 'office'));
+    }
+
+    public function test_free_text_is_rejected_when_list_has_no_other_option(): void
+    {
+        HseOption::where('group', 'department')->where('key', 'other')->firstOrFail()->delete();
+
         $this->actingAs($this->user('hse_officer'))
             ->post(route('hse-reports.store'), $this->validInput() + ['department' => 'not_a_department'])
             ->assertSessionHasErrors('department');
     }
 
-    public function test_employee_can_delete_own_report_only_while_in_progress(): void
+    public function test_employee_can_delete_own_report_only_while_new_or_returned(): void
     {
         $employee = $this->user('employee');
-        $report = $this->report($employee, ['status' => 'processed']);
+        $report = $this->report($employee, ['status' => 'actions_in_progress']);
 
         $this->actingAs($employee)->delete(route('hse-reports.destroy', $report))->assertForbidden();
         $this->assertDatabaseHas('hse_reports', ['id' => $report->id]);
 
-        $report->update(['status' => 'in_progress']);
+        $report->update(['status' => 'returned']);
         $this->delete(route('hse-reports.destroy', $report))->assertRedirect(route('hse-reports.index'));
         $this->assertDatabaseMissing('hse_reports', ['id' => $report->id]);
     }
@@ -86,7 +107,47 @@ class SafeNetFeaturesTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('showAuthor', true)->where('reports.data.0.user.name', $employee->name));
 
         $this->actingAs($employee)->get(route('hse-reports.index'))
-            ->assertInertia(fn (Assert $page) => $page->where('showAuthor', false));
+            ->assertInertia(fn (Assert $page) => $page->where('showAuthor', false)->missing('reports.data.0.user'));
+    }
+
+    public function test_employees_do_not_receive_the_author_or_the_user_list(): void
+    {
+        $employee = $this->user('employee');
+        $report = $this->report($employee);
+
+        $this->actingAs($employee)->get(route('hse-reports.show', $report))
+            ->assertInertia(fn (Assert $page) => $page->where('report.user', null));
+        $this->actingAs($employee)->get(route('hse-reports.create'))
+            ->assertInertia(fn (Assert $page) => $page->where('users', []));
+    }
+
+    public function test_future_event_dates_are_rejected(): void
+    {
+        $this->actingAs($this->user('hse_officer'))
+            ->post(route('hse-reports.store'), ['event_date' => now()->addDays(3)->toDateString()] + $this->validInput())
+            ->assertSessionHasErrors('event_date');
+    }
+
+    public function test_saving_an_unchanged_event_time_records_nothing(): void
+    {
+        $report = $this->report($this->user('employee'), ['event_time' => '10:30:00']);
+        $before = HseReportAudit::count();
+
+        $this->actingAs($this->user('hse_officer'))
+            ->put(route('hse-reports.update', $report), $this->updateInput($report, ['event_time' => '10:30']))
+            ->assertRedirect();
+
+        $this->assertSame($before, HseReportAudit::count());
+    }
+
+    public function test_other_option_cannot_be_deleted_while_reports_use_free_text(): void
+    {
+        $this->report($this->user('employee'), ['department' => 'Warehouse B']);
+        $other = HseOption::where('group', 'department')->where('key', 'other')->firstOrFail();
+
+        $this->actingAs($this->user('admin'))->delete(route('admin.options.destroy', $other))
+            ->assertSessionHasErrors('option');
+        $this->assertModelExists($other);
     }
 
     // ---------- Attachments ----------
@@ -125,11 +186,11 @@ class SafeNetFeaturesTest extends TestCase
         $this->assertDatabaseCount('hse_reports', 0);
     }
 
-    public function test_employee_cannot_add_attachments_after_the_report_is_processed(): void
+    public function test_employee_cannot_add_attachments_after_the_report_is_accepted(): void
     {
         Storage::fake(HseReportAttachment::DISK);
         $employee = $this->user('employee');
-        $report = $this->report($employee, ['status' => 'processed']);
+        $report = $this->report($employee, ['status' => 'actions_in_progress']);
 
         $this->actingAs($employee)
             ->post(route('hse-reports.attachments.store', $report), ['attachments' => [UploadedFile::fake()->create('late.jpg', 40, 'image/jpeg')]])
@@ -262,10 +323,10 @@ class SafeNetFeaturesTest extends TestCase
         $report = $this->report($employee);
 
         $this->actingAs($this->user('hse_officer'))
-            ->put(route('hse-reports.update', $report), $this->updateInput($report, ['status' => 'processed']));
+            ->post(route('hse-reports.workflow', $report), ['action' => 'accept']);
 
         $notification = $employee->notifications()->where('type', HseReportStatusChangedNotification::class)->firstOrFail();
-        $this->assertSame('processed', $notification->data['new_status']);
+        $this->assertSame('under_review', $notification->data['new_status']);
 
         $this->actingAs($employee)->get(route('notifications.open', $notification->id))->assertRedirect(route('hse-reports.show', $report));
         $this->assertNotNull($notification->fresh()->read_at);
@@ -275,7 +336,7 @@ class SafeNetFeaturesTest extends TestCase
     {
         $owner = $this->user('employee');
         $report = $this->report($owner);
-        $owner->notify(new HseReportStatusChangedNotification($report, 'in_progress'));
+        $owner->notify(new HseReportStatusChangedNotification($report, 'new'));
         $id = $owner->notifications()->value('id');
 
         $this->actingAs($this->user('employee'))->get(route('notifications.open', $id))->assertNotFound();
@@ -321,7 +382,7 @@ class SafeNetFeaturesTest extends TestCase
             'location' => 'Test area',
             'description' => 'Test description',
             'risk_level' => 'medium',
-            'status' => 'in_progress',
+            'status' => 'new',
             'event_date' => now()->toDateString(),
             'reported_at' => now(),
         ]);

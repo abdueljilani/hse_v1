@@ -64,6 +64,6 @@ class HseReportAction extends Model
     /** Staff manage everything; the assignee may complete / reopen their own action. */
     public function canBeCompletedBy(?User $user): bool
     {
-        return $user && ($user->isHseOfficer() || $user->isAdmin() || (int) $this->assigned_to === (int) $user->id);
+        return $user && ($user->isStaff() || (int) $this->assigned_to === (int) $user->id);
     }
 }

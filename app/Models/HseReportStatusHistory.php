@@ -11,6 +11,7 @@ class HseReportStatusHistory extends Model
         'report_number',
         'old_status',
         'new_status',
+        'note',
         'changed_by',
         'changed_by_name',
     ];

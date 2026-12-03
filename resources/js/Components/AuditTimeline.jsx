@@ -6,12 +6,13 @@ const HistoryIcon = () => (
     </svg>
 );
 
-const OPTION_FIELDS = ['department', 'event_class', 'direct_cause', 'underlying_cause', 'root_cause'];
+const OPTION_FIELDS = ['location', 'department', 'event_class', 'direct_cause', 'underlying_cause', 'root_cause'];
 const LABEL_FIELDS = ['report_type', 'risk_level', 'status'];
 const BOOL_FIELDS = ['hipo', 'confirmed_by_investigation'];
 const FIELD_LABEL_KEY = {
     report_type: 'type', risk_level: 'severity', corrective_action: 'immediate_actions',
     notify_user_id: 'notify', reported_by_id: 'reported_by', reported_at: 'date_reported', user_id: 'created_by',
+    owner_id: 'wf_owner', approved_by: 'wf_approved_by', workflow_note: 'wf_note_label', closure_summary: 'wf_closure_summary',
 };
 const VISIBLE = 4;
 

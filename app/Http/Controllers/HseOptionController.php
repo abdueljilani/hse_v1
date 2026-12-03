@@ -21,6 +21,8 @@ class HseOptionController extends Controller
             $usage[$group] = HseReport::query()->whereNotNull($group)
                 ->selectRaw("{$group} as k, COUNT(*) as total")->groupBy($group)
                 ->pluck('total', 'k')->map(fn ($n) => (int) $n)->all();
+            // Text typed after choosing "Other" counts as a use of "Other".
+            $usage[$group]['other'] = ($usage[$group]['other'] ?? 0) + $this->freeTextCount($group);
         }
 
         $options = HseOption::query()->orderBy('sort_order')->orderBy('id')->get()
@@ -93,13 +95,20 @@ class HseOptionController extends Controller
     {
         $this->authorizeAdmin($request);
 
-        if (HseReport::where($option->group, $option->key)->exists()) {
+        if (HseReport::where($option->group, $option->key)->exists() || ($option->key === 'other' && $this->freeTextCount($option->group) > 0)) {
             return back()->withErrors(['option' => __('messages.option_in_use')]);
         }
 
         $option->delete();
 
         return back()->with('success', __('messages.option_deleted'));
+    }
+
+    /** Reports whose value in this group is free text (not one of the group's keys). */
+    private function freeTextCount(string $group): int
+    {
+        return HseReport::query()->whereNotNull($group)->where($group, '!=', '')
+            ->whereNotIn($group, HseOption::keysFor($group))->count();
     }
 
     private function uniqueKey(string $group, string $label): string

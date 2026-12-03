@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 /** An entry of an admin-managed dropdown list (departments, event classes, causes). */
 class HseOption extends Model
 {
-    public const GROUPS = ['department', 'event_class', 'direct_cause', 'underlying_cause', 'root_cause'];
+    public const GROUPS = ['location', 'department', 'event_class', 'direct_cause', 'underlying_cause', 'root_cause'];
 
     protected $fillable = ['group', 'key', 'label_en', 'label_ar', 'sort_order', 'is_active'];
 

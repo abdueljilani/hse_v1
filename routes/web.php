@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HseOptionController;
 use App\Http\Controllers\HseReportActionController;
+use App\Http\Controllers\HseReportWorkflowController;
 use App\Http\Controllers\HseReportAttachmentController;
 use App\Http\Controllers\HseReportController;
 use App\Http\Controllers\JoinRequestController;
@@ -63,6 +64,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/hse-reports/{hseReport}', [HseReportController::class, 'show'])
         ->name('hse-reports.show');
+
+    Route::post('/hse-reports/{hseReport}/workflow', [HseReportWorkflowController::class, 'store'])
+        ->name('hse-reports.workflow');
 
     // مرفقات البلاغ
     Route::post('/hse-reports/{hseReport}/attachments', [HseReportAttachmentController::class, 'store'])

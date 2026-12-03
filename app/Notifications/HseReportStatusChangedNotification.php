@@ -11,7 +11,7 @@ class HseReportStatusChangedNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public HseReport $report, public string $oldStatus, public ?string $actorName = null)
+    public function __construct(public HseReport $report, public string $oldStatus, public ?string $actorName = null, public ?string $note = null)
     {
     }
 
@@ -29,6 +29,7 @@ class HseReportStatusChangedNotification extends Notification
             'old_status' => $this->oldStatus,
             'new_status' => $this->report->status,
             'actor' => $this->actorName,
+            'note' => $this->note,
         ];
     }
 }

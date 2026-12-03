@@ -8,19 +8,28 @@ function pageKind(label = '') {
   return 'number';
 }
 
+const isRtl = () => typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
+const TEXT = {
+  ar: { nav: 'التنقل بين الصفحات', previous: 'الصفحة السابقة', next: 'الصفحة التالية' },
+  en: { nav: 'Pagination', previous: 'Previous page', next: 'Next page' },
+};
+
 function Arrow({ direction }) {
-  const path = direction === 'previous' ? 'm9 5 7 7-7 7' : 'm15 5-7 7 7 7';
+  // "Previous" points to where reading starts: right in Arabic, left in English.
+  const pointsRight = (direction === 'previous') === isRtl();
+  const path = pointsRight ? 'm9 5 7 7-7 7' : 'm15 5-7 7 7 7';
   return <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path}/></svg>;
 }
 
 export default function Pagination({ paginator, preserveScroll = false }) {
   if (!paginator?.links?.length) return null;
+  const t = TEXT[typeof document !== 'undefined' && document.documentElement.lang === 'ar' ? 'ar' : 'en'];
 
-  return <nav className="react-pagination" aria-label="Pagination">
+  return <nav className="react-pagination" aria-label={t.nav}>
     {paginator.links.map((item, index) => {
       const kind = pageKind(item.label);
       const disabled = !item.url;
-      const label = kind === 'previous' ? 'Previous page' : kind === 'next' ? 'Next page' : String(item.label).replace(/<[^>]*>/g, '');
+      const label = kind === 'previous' ? t.previous : kind === 'next' ? t.next : String(item.label).replace(/<[^>]*>/g, '');
 
       return <Link
         key={`${item.label}-${index}`}

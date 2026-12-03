@@ -7,6 +7,8 @@ use App\Models\HseReportAttachment;
 use App\Models\HseReportAudit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class HseReportAttachmentController extends Controller
 {
@@ -41,7 +43,8 @@ class HseReportAttachmentController extends Controller
         // Images and PDFs open in the browser; everything else downloads.
         if ($attachment->is_image || $attachment->mime_type === 'application/pdf') {
             return response()->file($disk->path($attachment->path), $headers + [
-                'Content-Disposition' => 'inline; filename="' . addcslashes($attachment->original_name, '"\\') . '"',
+                // RFC 6266: an ASCII fallback plus the UTF-8 name, so Arabic file names survive.
+                'Content-Disposition' => HeaderUtils::makeDisposition('inline', $attachment->original_name, $this->asciiName($attachment->original_name)),
             ]);
         }
 
@@ -53,13 +56,21 @@ class HseReportAttachmentController extends Controller
         abort_unless((int) $attachment->hse_report_id === (int) $hseReport->id, 404);
 
         $user = $request->user();
-        $canDelete = $user?->isHseOfficer() || $user?->isAdmin()
-            || ((int) $attachment->user_id === (int) $user?->id && $hseReport->status === 'in_progress');
+        $canDelete = $user?->isStaff()
+            || ((int) $attachment->user_id === (int) $user?->id && in_array($hseReport->status, HseReport::AUTHOR_EDITABLE_STATUSES, true));
         abort_unless($canDelete, 403);
 
         $attachment->delete();
         HseReportAudit::record($hseReport, 'attachment_deleted', ['name' => $attachment->original_name]);
 
         return back()->with('success', __('messages.attachment_deleted'));
+    }
+
+    /** ASCII-only fallback file name for old clients (keeps the extension). */
+    private function asciiName(string $name): string
+    {
+        $ascii = trim(preg_replace('/[^A-Za-z0-9._-]+/', '_', Str::ascii($name)), '_');
+
+        return trim($ascii, '_.') !== '' ? $ascii : 'file.' . pathinfo($name, PATHINFO_EXTENSION);
     }
 }

@@ -73,18 +73,19 @@ class HseReportTest extends TestCase
         $report = $this->createReport($employee, 'HSE-STATUS-EMPLOYEE');
 
         $this->actingAs($employee)
-            ->put(route('hse-reports.update', $report), $this->reportInput($report, 'processed'))
+            ->put(route('hse-reports.update', $report), $this->reportInput($report, 'closed'))
             ->assertForbidden();
+        $this->post(route('hse-reports.workflow', $report), ['action' => 'accept'])->assertForbidden();
 
-        $this->assertDatabaseHas('hse_reports', ['id' => $report->id, 'status' => 'in_progress']);
+        $this->assertDatabaseHas('hse_reports', ['id' => $report->id, 'status' => 'new']);
         $this->assertDatabaseCount('hse_report_status_histories', 0);
     }
 
     public function test_employee_report_creation_assigns_a_number_and_notifies_safety_staff(): void
     {
         $employee = User::factory()->create(['role' => 'employee']);
-        $admin = User::factory()->create(['role' => 'admin']);
-        User::factory()->create(['role' => 'hse_officer']);
+        $admin = User::factory()->create(['role' => 'admin', 'is_approved' => true]);
+        User::factory()->create(['role' => 'hse_officer', 'is_approved' => true]);
 
         $this->actingAs($employee)
             ->post(route('hse-reports.store'), [
@@ -100,7 +101,7 @@ class HseReportTest extends TestCase
         $this->assertDatabaseHas('hse_reports', [
             'user_id' => $employee->id,
             'report_number' => 'HSE-' . now()->format('Y') . '-000001',
-            'status' => 'in_progress',
+            'status' => 'new',
         ]);
         $this->assertDatabaseCount('notifications', 2);
         $this->assertDatabaseHas('notifications', ['notifiable_id' => $admin->id]);
@@ -113,23 +114,49 @@ class HseReportTest extends TestCase
         $report = $this->createReport($employee, 'HSE-STATUS-001');
 
         $this->actingAs($officer)
-            ->put(route('hse-reports.update', $report), $this->reportInput($report, 'processed'))
-            ->assertRedirect(route('hse-reports.show', $report));
+            ->post(route('hse-reports.workflow', $report), ['action' => 'accept'])
+            ->assertRedirect();
 
-        $this->assertDatabaseHas('hse_reports', ['id' => $report->id, 'status' => 'processed']);
+        $this->assertDatabaseHas('hse_reports', ['id' => $report->id, 'status' => 'under_review']);
         $this->assertDatabaseHas('hse_report_status_histories', [
             'hse_report_id' => $report->id,
-            'old_status' => 'in_progress',
-            'new_status' => 'processed',
+            'old_status' => 'new',
+            'new_status' => 'under_review',
             'changed_by' => $officer->id,
         ]);
 
-        $this->put(route('hse-reports.update', $report), $this->reportInput($report, 'in_progress'))
-            ->assertSessionHasErrors('status');
+        // Accepting again is not a valid step from "under review"; editing never changes the status.
+        $this->post(route('hse-reports.workflow', $report), ['action' => 'accept'])->assertForbidden();
+        $this->put(route('hse-reports.update', $report), $this->reportInput($report, 'closed'))->assertRedirect();
 
+        $this->assertSame('under_review', $report->fresh()->status);
         $this->assertSame(1, HseReportStatusHistory::where('hse_report_id', $report->id)->count());
     }
 
+    public function test_active_filter_lists_every_unfinished_stage(): void
+    {
+        $officer = User::factory()->create(['role' => 'hse_officer', 'is_approved' => true]);
+        $open = $this->createReport($officer, 'HSE-ACTIVE-1');
+        $this->createReport($officer, 'HSE-ACTIVE-2')->update(['status' => 'closed']);
+        $this->createReport($officer, 'HSE-ACTIVE-3')->update(['status' => 'rejected']);
+
+        $this->actingAs($officer)->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page->where('stats.active', 1)->where('links.active', route('hse-reports.index', ['status' => 'active'])));
+        $this->get(route('hse-reports.index', ['status' => 'active']))
+            ->assertInertia(fn (Assert $page) => $page->has('reports.data', 1)->where('reports.data.0.id', $open->id));
+    }
+
+    public function test_report_list_is_oldest_first_by_default_and_can_be_reversed(): void
+    {
+        $officer = User::factory()->create(['role' => 'hse_officer', 'is_approved' => true]);
+        $first = $this->createReport($officer, 'HSE-ORDER-1');
+        $second = $this->createReport($officer, 'HSE-ORDER-2');
+
+        $this->actingAs($officer)->get(route('hse-reports.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('reports.data.0.id', $first->id)->where('reports.data.1.id', $second->id));
+        $this->get(route('hse-reports.index', ['sort' => 'desc']))
+            ->assertInertia(fn (Assert $page) => $page->where('reports.data.0.id', $second->id)->where('filters.sort', 'desc'));
+    }
     public function test_employee_export_download_is_filtered_to_their_reports(): void
     {
         $employee = User::factory()->create(['role' => 'employee']);
@@ -184,7 +211,7 @@ class HseReportTest extends TestCase
             'location' => 'Test area',
             'description' => 'Test description',
             'risk_level' => 'medium',
-            'status' => 'in_progress',
+            'status' => 'new',
             'reported_at' => now(),
         ]);
     }

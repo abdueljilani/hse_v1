@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Notifications\HseActionNotification;
 use App\Notifications\HseReportCreatedNotification;
 use App\Notifications\HseReportStatusChangedNotification;
+use App\Notifications\HseReportWorkflowNotification;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -15,6 +16,7 @@ class NotificationController extends Controller
         HseReportCreatedNotification::class => 'report_created',
         HseActionNotification::class => 'action',
         HseReportStatusChangedNotification::class => 'status_changed',
+        HseReportWorkflowNotification::class => 'workflow',
     ];
 
     public function index(Request $request)

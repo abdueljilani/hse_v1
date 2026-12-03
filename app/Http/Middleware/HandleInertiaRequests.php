@@ -25,7 +25,7 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
         $isAdmin = $user?->isAdmin() ?? false;
-        $showsReports = $isAdmin || ($user?->isHseOfficer() ?? false);
+        $showsReports = $user?->isStaff() ?? false;
 
         return array_merge(parent::share($request), [
             'auth' => ['user' => $user?->only('id', 'name', 'email', 'role')],

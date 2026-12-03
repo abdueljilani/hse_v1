@@ -72,7 +72,7 @@ export function AttachmentPicker({ files, onChange, labels: l, limits = {}, erro
 export function AttachmentGallery({ report, labels: l, limits, canAttach }) {
     const { auth, errors = {} } = usePage().props;
     const user = auth?.user;
-    const isStaff = user && ['admin', 'hse_officer'].includes(user.role);
+    const isStaff = user && ['admin', 'hse_officer', 'hse_manager'].includes(user.role);
     const [files, setFiles] = useState([]);
     const [uploading, setUploading] = useState(false);
     const items = report.attachments || [];
@@ -85,7 +85,7 @@ export function AttachmentGallery({ report, labels: l, limits, canAttach }) {
         onSuccess: () => setFiles([]),
     });
 
-    const canDelete = (a) => isStaff || (Number(a.user_id) === Number(user?.id) && report.status === 'in_progress');
+    const canDelete = (a) => isStaff || (Number(a.user_id) === Number(user?.id) && ['new', 'returned'].includes(report.status));
     const uploadError = errors.attachments || Object.entries(errors).find(([k]) => k.startsWith('attachments.'))?.[1];
 
     return (

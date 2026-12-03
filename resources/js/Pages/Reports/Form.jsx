@@ -9,10 +9,9 @@ const CameraIcon = () => (
 );
 
 export default function ReportForm({ labels: l, form, submitLabel, submit, editing, employeeMode, options, users, refNo, attachmentLimits, children }) {
-    const status = form.data.status || 'in_progress';
-    const statusOptions = editing
-        ? (status === 'in_progress' ? ['in_progress', 'processed'] : status === 'processed' ? ['processed', 'closed'] : ['closed'])
-        : null;
+    // The status is shown only; it changes through the workflow buttons on the report page.
+    const status = form.data.status || 'new';
+    const statusOptions = null;
     const attachmentError = form.errors.attachments || Object.entries(form.errors).find(([k]) => k.startsWith('attachments.'))?.[1];
 
     return (

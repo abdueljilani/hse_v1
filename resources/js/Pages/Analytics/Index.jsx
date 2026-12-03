@@ -20,7 +20,7 @@ function BarList({ items, labelOf, empty, color = '#ffb000' }) {
     );
 }
 
-export default function Analytics({ months, monthlyCounts, riskLevels, riskCounts, statusCounts, totalReports, breakdowns = {}, actionStats = {}, hipoCount = 0, filters, labels: l }) {
+export default function Analytics({ months, monthlyCounts, riskLevels, riskCounts, statusCounts, statuses = [], overdueCount = 0, totalReports, breakdowns = {}, actionStats = {}, hipoCount = 0, filters, labels: l }) {
     const [causeTab, setCauseTab] = useState('root_cause');
     const opt = (group) => (key) => l.opt?.[group]?.[key] || key;
 
@@ -73,7 +73,7 @@ export default function Analytics({ months, monthlyCounts, riskLevels, riskCount
                 <header className="react-page-heading"><div><h1>{l.title}</h1><p>{l.subtitle}</p></div></header>
 
                 <section className="react-stat-grid">
-                    {[[l.total, totalReports], [l.processed, statusCounts.processed], [l.in_progress, statusCounts.in_progress], [l.closed, statusCounts.closed]].map(([label, val]) => (
+                    {[[l.total, totalReports], [l.wf_active_reports, totalReports - (statusCounts.closed || 0) - (statusCounts.rejected || 0)], [l.pending_approval, statusCounts.pending_approval || 0], [l.wf_overdue_reports, overdueCount], [l.closed, statusCounts.closed || 0]].map(([label, val]) => (
                         <article key={label}><span>{label}</span><strong>{val}</strong></article>
                     ))}
                 </section>
@@ -91,18 +91,18 @@ export default function Analytics({ months, monthlyCounts, riskLevels, riskCount
                     </article>
                 </section>
 
-                <section className="react-panel">
+                <section className="react-panel an-no-print">
                     <h2>{l.filter}</h2><p>{l.filter_hint}</p>
                     <form className="react-filter-grid" onSubmit={submit}>
                         <label>{l.start_date}<input type="date" name="start_date" defaultValue={filters.start_date || ''} /></label>
                         <label>{l.end_date}<input type="date" name="end_date" defaultValue={filters.end_date || ''} /></label>
                         <label>{l.risk}<select name="risk_level" defaultValue={filters.risk_level || ''}><option value="">{l.all_risks}</option>{riskLevels.map((k) => <option value={k} key={k}>{l[k]}</option>)}</select></label>
-                        <label>{l.status}<select name="status" defaultValue={filters.status || ''}><option value="">{l.all_statuses}</option>{['in_progress', 'processed', 'closed'].map((k) => <option value={k} key={k}>{l[k]}</option>)}</select></label>
+                        <label>{l.status}<select name="status" defaultValue={filters.status || ''}><option value="">{l.all_statuses}</option>{statuses.map((k) => <option value={k} key={k}>{l[k]}</option>)}</select></label>
                         <div className="react-actions"><button className="react-primary">{l.apply}</button><button type="button" className="react-secondary" onClick={() => router.get('/analytics')}>{l.reset}</button></div>
                     </form>
                 </section>
 
-                <div className="react-actions">
+                <div className="react-actions an-no-print">
                     <button className="react-secondary" onClick={csv}>{l.export_csv}</button>
                     <button className="react-secondary" onClick={() => window.print()}>{l.export_pdf}</button>
                 </div>

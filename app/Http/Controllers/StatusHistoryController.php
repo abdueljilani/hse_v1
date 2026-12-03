@@ -33,7 +33,7 @@ class StatusHistoryController extends Controller
             ->paginate(25)
             ->withQueryString();
 
-        $keys=['status_history','status_history_description','report_number','changed_by','previous_status','new_status','changed_at','search','reset','in_progress','processed','closed','no_status_history'];
+        $keys=['status_history','status_history_description','report_number','changed_by','previous_status','new_status','changed_at','search','reset','no_status_history','new','returned','under_review','under_investigation','actions_in_progress','pending_approval','closed','rejected','in_progress','processed'];
         $labels=[]; foreach($keys as $key) $labels[$key]=__('messages.'.$key);
         return Inertia::render('Admin/StatusHistory/Index', ['history'=>$history,'filters'=>$filters,'labels'=>$labels]);
     }

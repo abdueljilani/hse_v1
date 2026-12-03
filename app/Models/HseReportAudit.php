@@ -14,7 +14,7 @@ class HseReportAudit extends Model
     public const UPDATED_AT = null;
 
     /** Fields that are never worth showing in the history. */
-    private const IGNORED = ['updated_at', 'created_at', 'id'];
+    private const IGNORED = ['updated_at', 'created_at', 'id', 'stage_started_at', 'last_escalated_at', 'approved_at'];
 
     protected $fillable = ['hse_report_id', 'user_id', 'user_name', 'event', 'changes'];
 

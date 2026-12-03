@@ -2,7 +2,7 @@ import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import Pagination from '../../Components/Pagination';
 
-const ICON = { report_created: '▤', action: '✓', status_changed: '◷', other: '•' };
+const ICON = { report_created: '▤', action: '✓', status_changed: '◷', workflow: '⚑', other: '•' };
 
 function timeAgo(iso, locale) {
     const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
@@ -22,6 +22,7 @@ function message(n, l) {
     if (n.kind === 'report_created') return d.created_by ? fill(l.nt_report_created).replace(':actor', d.created_by) : l.nt_report_created_noactor;
     if (n.kind === 'status_changed') return fill(l.nt_status_changed);
     if (n.kind === 'action') return fill(l[`nt_action_${d.kind}`]);
+    if (n.kind === 'workflow') return fill(l[`nt_workflow_${d.event}`]);
     return d.title || '';
 }
 

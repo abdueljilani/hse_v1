@@ -56,6 +56,8 @@ export default function PrintReports({ reports = [], singleReport, dataUrl, repo
                             value = value ? new Date(value).toLocaleString() : '—';
                         } else if (['report_type', 'risk_level', 'status'].includes(key)) {
                             value = l[report[key]] || report[key];
+                        } else if (key === 'location' && report.location) {
+                            value = l.opt?.location?.[report.location] || report.location;
                         }
 
                         cell.textContent = String(value);
@@ -108,7 +110,7 @@ export default function PrintReports({ reports = [], singleReport, dataUrl, repo
         if (key === 'reported_at') return report.reported_at ? new Date(report.reported_at).toLocaleString() : '—';
         if (['report_type', 'risk_level', 'status'].includes(key)) return l[report[key]] || report[key];
         if (['hipo', 'confirmed_by_investigation'].includes(key)) return report[key] ? l.yes : l.no;
-        if (['department', 'event_class', 'direct_cause', 'underlying_cause', 'root_cause'].includes(key)) return report[key] ? (l.opt?.[key]?.[report[key]] || report[key]) : '—';
+        if (['location', 'department', 'event_class', 'direct_cause', 'underlying_cause', 'root_cause'].includes(key)) return report[key] ? (l.opt?.[key]?.[report[key]] || report[key]) : '—';
         if (key === 'reported_by_id') return report.reported_by?.name || '—';
         if (key === 'notify_user_id') return report.notify_user?.name || '—';
         if (key === 'created_by') return report.user?.name || '—';

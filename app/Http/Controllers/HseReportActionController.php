@@ -6,6 +6,7 @@ use App\Models\HseReport;
 use App\Models\HseReportAction;
 use App\Models\HseReportAudit;
 use App\Notifications\HseActionNotification;
+use App\Services\ReportWorkflow;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -16,7 +17,7 @@ class HseReportActionController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $isStaff = $user->isHseOfficer() || $user->isAdmin();
+        $isStaff = $user->isStaff();
 
         $filters = $request->validate([
             'scope' => ['nullable', Rule::in(['mine', 'all'])],
@@ -66,6 +67,7 @@ class HseReportActionController extends Controller
         HseReportAudit::record($hseReport, 'action_added', $this->summary($action));
 
         $this->notifyAssignee($action, $request);
+        app(ReportWorkflow::class)->actionsChanged($hseReport, $request->user());
 
         return back()->with('success', __('messages.action_added'));
     }
@@ -114,6 +116,9 @@ class HseReportActionController extends Controller
             $message = __('messages.action_reopened');
         }
 
+        // Last open action done → the report goes to approval; a reopened action brings it back.
+        app(ReportWorkflow::class)->actionsChanged($hseReport, $request->user());
+
         return back()->with('success', $message);
     }
 
@@ -124,6 +129,7 @@ class HseReportActionController extends Controller
 
         $action->delete();
         HseReportAudit::record($hseReport, 'action_deleted', $this->summary($action));
+        app(ReportWorkflow::class)->actionsChanged($hseReport, $request->user());
 
         return back()->with('success', __('messages.action_deleted'));
     }
@@ -152,7 +158,7 @@ class HseReportActionController extends Controller
 
     private function authorizeStaff(Request $request): void
     {
-        abort_unless($request->user()?->isHseOfficer() || $request->user()?->isAdmin(), 403);
+        abort_unless($request->user()?->isStaff(), 403);
     }
 
     private function ensureBelongs(HseReport $report, HseReportAction $action): void
